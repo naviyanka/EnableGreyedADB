@@ -25,6 +25,7 @@ This same approach may work on other Technicolor-based Android TV devices where 
 - [Building from Source](#building-from-source)
 - [Troubleshooting](#troubleshooting)
 - [Next Steps: Debloat with CleanYourTV](#next-steps-debloat-with-cleanyourtv)
+- [Different Device? Find Your Own Exploit](#different-device-find-your-own-exploit)
 - [Disclaimer](#disclaimer)
 
 ---
@@ -331,6 +332,22 @@ We've written a **complete step-by-step debloat guide** that covers:
 **[Read the CleanYourTV Debloat Guide](CLEANYOURTV_GUIDE.md)**
 
 This debloat process was developed using [CleanYourTV by Gathin23](https://github.com/Gathin23/cleanyourtv) as the launcher and starting point. Full credit to [@Gathin23](https://github.com/Gathin23) for the launcher and the idea.
+
+---
+
+## Different Device? Find Your Own Exploit
+
+The EnableADB exploit in this repo is specific to the **Technicolor HSW4026ATL**. If you have a different set-top box (Skyworth, MStar, ARRIS, Amlogic, Vantiva UIW, etc.), the same content provider may not exist — but the **methodology** is universal.
+
+We've documented our entire reverse engineering process — from the first recon app that just displayed device info, through 11 iterations of discovery, to the final working exploit. The guide includes:
+
+- **How we discovered the exploit** step by step (all 11 app versions and what each one found)
+- **A universal methodology** for probing any Android TV device (enumerate providers, audit permissions, test writes, trigger services)
+- **Code snippets** for every reconnaissance step
+- **A ready-to-use Claude prompt** that builds recon APKs for YOUR device and systematically finds exploitable content providers
+- **Manufacturer-specific tips** for Skyworth, MStar, ARRIS, Amlogic, and Vantiva devices
+
+**[Read the Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md)**
 
 ---
 
