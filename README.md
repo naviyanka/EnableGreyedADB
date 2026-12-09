@@ -306,11 +306,12 @@ keytool -genkeypair -keystore "$P/ks.jks" -alias a \
 
 ## Tested Devices
 
-| Device | Model | Android | Status |
-|--------|-------|---------|--------|
-| Airtel Xstream Smart Box | Technicolor HSW4026ATL | Android 11 (SDK 30) | Working |
+| Device | Model | Android | Exploit | Guide | Contributor |
+|--------|-------|---------|---------|-------|-------------|
+| Airtel Xstream Smart Box | Technicolor HSW4026ATL | Android 11 (SDK 30) | Content provider write | [README](README.md) | [@naviyanka](https://github.com/naviyanka) |
+| Airtel Xstream Box | Skyworth HY0001 (MStar) | Android 10 (SDK 29) | Broadcast intent | [skyworth-hy0001/](skyworth-hy0001/) | [@Im-1ucky](https://github.com/Im-1ucky) |
 
-If you test on another device, please open an issue or PR with results.
+If you test on another device, please open an issue or PR with results. See the [Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md) for how to find exploits on untested devices.
 
 ---
 
