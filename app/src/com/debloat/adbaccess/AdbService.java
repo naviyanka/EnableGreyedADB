@@ -30,6 +30,7 @@ public class AdbService extends AccessibilityService {
     private ScrollView overlaySv;
     private Handler handler;
     private boolean adbFlipped = false;
+    private volatile boolean phase4Active = false;
 
     @Override
     protected void onServiceConnected() {
@@ -67,6 +68,7 @@ public class AdbService extends AccessibilityService {
         }}, 5000);
 
         handler.postDelayed(new Runnable() { public void run() {
+            phase4Active = false;
             log("\n== FINAL ==");
             dumpTchInfo();
             checkAdb();
@@ -224,6 +226,7 @@ public class AdbService extends AccessibilityService {
 
     private void phase4UiAutomation() {
         log("\n== P4: UI AUTOMATION ==");
+        phase4Active = true;
 
         // Open dev options
         try {
@@ -293,11 +296,25 @@ public class AdbService extends AccessibilityService {
             dumpTree(root, 0);
         }
 
-        // Handle dialog after 2s
+        // Handle USB Debugging confirmation dialog after 2s
         handler.postDelayed(new Runnable() { public void run() {
             try {
                 AccessibilityNodeInfo r = getRootInActiveWindow();
                 if (r == null) return;
+                List<AccessibilityNodeInfo> debugNodes =
+                    r.findAccessibilityNodeInfosByText("USB debugging");
+                if (debugNodes == null || debugNodes.isEmpty()) {
+                    debugNodes = r.findAccessibilityNodeInfosByText("USB Debugging");
+                }
+                if (debugNodes == null || debugNodes.isEmpty()) {
+                    debugNodes = r.findAccessibilityNodeInfosByText("Allow USB debugging");
+                }
+                boolean isDebugDialog = debugNodes != null && !debugNodes.isEmpty();
+                if (!isDebugDialog) {
+                    log("No USB debugging dialog found, skipping auto-accept");
+                    checkAdb();
+                    return;
+                }
                 String[] btns = {"OK", "Allow", "Yes", "Enable"};
                 for (String b : btns) {
                     List<AccessibilityNodeInfo> ns = r.findAccessibilityNodeInfosByText(b);
@@ -335,14 +352,23 @@ public class AdbService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (!phase4Active) return;
         if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             if (handler != null && isSettingsContext(event)) {
                 handler.postDelayed(new Runnable() { public void run() {
+                    if (!phase4Active) return;
                     try {
                         AccessibilityNodeInfo r = getRootInActiveWindow();
                         if (r == null) return;
                         CharSequence pkg = r.getPackageName();
                         if (pkg == null || !pkg.toString().contains("tv.settings")) return;
+                        List<AccessibilityNodeInfo> debugNodes =
+                            r.findAccessibilityNodeInfosByText("USB debugging");
+                        if (debugNodes == null || debugNodes.isEmpty()) {
+                            debugNodes = r.findAccessibilityNodeInfosByText("USB Debugging");
+                        }
+                        boolean isDebugDialog = debugNodes != null && !debugNodes.isEmpty();
+                        if (!isDebugDialog) return;
                         String[] btns = {"OK", "Allow", "Yes", "Enable"};
                         for (String b : btns) {
                             List<AccessibilityNodeInfo> ns = r.findAccessibilityNodeInfosByText(b);

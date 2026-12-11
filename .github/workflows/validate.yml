@@ -1,0 +1,138 @@
+name: Validate
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build-enableadb:
+    name: Build EnableADB
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: |
+          sdkmanager "build-tools;34.0.0" "platforms;android-34"
+
+      - name: Compile Java
+        run: |
+          mkdir -p app/classes app/out
+          javac -source 8 -target 8 \
+            -bootclasspath "$ANDROID_HOME/platforms/android-34/android.jar" \
+            -d app/classes \
+            app/src/com/debloat/adbaccess/AdbService.java \
+            app/src/com/debloat/adbaccess/MainActivity.java
+
+      - name: Create DEX
+        run: |
+          $ANDROID_HOME/build-tools/34.0.0/d8 \
+            --min-api 21 --output app/out \
+            $(find app/classes -name "*.class")
+
+      - name: Compile resources
+        run: |
+          $ANDROID_HOME/build-tools/34.0.0/aapt2 compile \
+            --dir app/res -o app/compiled_res.zip
+
+      - name: Link APK
+        run: |
+          $ANDROID_HOME/build-tools/34.0.0/aapt2 link \
+            -I "$ANDROID_HOME/platforms/android-34/android.jar" \
+            --manifest app/AndroidManifest.xml \
+            --min-sdk-version 21 --target-sdk-version 29 \
+            -o app/app-unaligned.apk app/compiled_res.zip
+
+      - name: Add DEX to APK
+        run: jar uf app/app-unaligned.apk -C app/out classes.dex
+
+      - name: Verify APK structure
+        run: |
+          $ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging app/app-unaligned.apk | head -5
+          echo "Build succeeded"
+
+  build-adbtrigger:
+    name: Build ADBTrigger
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: sdkmanager "build-tools;34.0.0" "platforms;android-34"
+
+      - name: Compile Java
+        run: |
+          mkdir -p skyworth-hy0001/classes skyworth-hy0001/out
+          javac -source 8 -target 8 \
+            -bootclasspath "$ANDROID_HOME/platforms/android-34/android.jar" \
+            -d skyworth-hy0001/classes \
+            skyworth-hy0001/src/com/skyworth/adbtrigger/MainActivity.java
+
+      - name: Create DEX and link
+        run: |
+          $ANDROID_HOME/build-tools/34.0.0/d8 \
+            --min-api 21 --output skyworth-hy0001/out \
+            $(find skyworth-hy0001/classes -name "*.class")
+          $ANDROID_HOME/build-tools/34.0.0/aapt2 link \
+            -I "$ANDROID_HOME/platforms/android-34/android.jar" \
+            --manifest skyworth-hy0001/AndroidManifest.xml \
+            --min-sdk-version 21 --target-sdk-version 29 \
+            -o skyworth-hy0001/trigger-unaligned.apk
+          jar uf skyworth-hy0001/trigger-unaligned.apk -C skyworth-hy0001/out classes.dex
+          echo "ADBTrigger build succeeded"
+
+  lint-markdown:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check markdown links
+        uses: gaurav-nelson/github-action-markdown-link-check@v1
+        with:
+          use-quiet-mode: yes
+          config-file: .github/markdown-link-check.json
+        continue-on-error: true
+
+  validate-templates:
+    name: Validate Issue Templates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check YAML syntax
+        run: |
+          for f in .github/ISSUE_TEMPLATE/*.yml; do
+            echo "Checking $f..."
+            python3 -c "import yaml; yaml.safe_load(open('$f'))" || exit 1
+          done
+          echo "All templates valid"
+
+  validate-device-db:
+    name: Validate Device Database
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check JSON syntax
+        run: python3 -c "import json; json.load(open('devices/compatibility.json')); print('Device database valid')"
