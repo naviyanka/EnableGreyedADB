@@ -1,0 +1,66 @@
+name: Research Contribution
+description: Share a new exploit, bypass technique, or significant technical finding
+title: "[Research] <Device or technique> — <Short description>"
+labels: ["type: research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a new exploit path, bypass technique, or technical finding.
+        Successful contributions are credited in the repo and device database.
+
+        **Privacy warning:** Do NOT share serial numbers, MAC addresses, Wi-Fi passwords,
+        account credentials, or private IP addresses.
+
+        **Safety:** Do not submit techniques that modify system partitions, boot images,
+        or anything that could permanently damage (brick) the device.
+
+  - type: input
+    id: device
+    attributes:
+      label: Device (Manufacturer, Model, Android version)
+      placeholder: "e.g., Skyworth HY0001, Android 10"
+    validations:
+      required: true
+
+  - type: textarea
+    id: finding
+    attributes:
+      label: Technical Finding
+      description: |
+        Describe what you found. Include:
+        - The attack surface (content provider, broadcast, service, etc.)
+        - Why it works (permission gap, unprotected component, etc.)
+        - Steps to reproduce
+        - Code snippets or APK source if applicable
+    validations:
+      required: true
+
+  - type: dropdown
+    id: persistence
+    attributes:
+      label: Does the change survive reboot?
+      options:
+        - "Yes — persistent across cold reboot"
+        - "No — must re-run after every reboot"
+        - "Unknown / not tested"
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: "Screenshots, overlay output, logcat, adb shell output, etc."
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety Checklist
+      options:
+        - label: "This technique does NOT modify system partitions or boot images"
+          required: true
+        - label: "This technique is reversible (factory reset or pm enable restores state)"
+          required: true
+        - label: "I tested this on a device I own"
+          required: true
