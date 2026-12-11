@@ -39,10 +39,11 @@
         },
         {
           "github": "G-Venkatakrishna",
-          "role": "Independent reproduction, discovered second launcher watcher (com.tataelxsi.icx)",
-          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7375483762"
+          "role": "Independently reproduced on firmware 5.0.2803, discovered second launcher watcher (com.tataelxsi.icx)",
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104"
         }
       ],
+      "notes": "G-Venkatakrishna tested on the same HSW4026ATL model with firmware 5.0.2803. Reproduction used the original pre-hardening EnableADB.apk, not the Phase 1 modified version.",
       "known_issues": [
         "Both com.airtel.tv AND com.tataelxsi.icx must be disabled BEFORE installing a launcher",
         "Pre-installed apps with disabled LAUNCHER components need reinstall to fix (see issue #2)"
@@ -70,7 +71,7 @@
         {
           "github": "Im-1ucky",
           "role": "Original discovery and exploit development",
-          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7375483762"
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7437144902"
         }
       ],
       "known_issues": [
@@ -93,8 +94,8 @@
       "exploit_type": "Unknown",
       "exploit_target": null,
       "exploit_mechanism": null,
-      "result": "ADBTrigger broadcast sent but connection refused (10061)",
-      "verification_level": "mixed_results",
+      "result": "ADBTrigger broadcast sent but ADB connection refused (10061). Single device report — may be firmware-specific.",
+      "verification_level": "community_reported",
       "apk": null,
       "guide": null,
       "contributors": [

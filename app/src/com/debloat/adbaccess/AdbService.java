@@ -31,11 +31,13 @@ public class AdbService extends AccessibilityService {
     private Handler handler;
     private boolean adbFlipped = false;
     private volatile boolean phase4Active = false;
+    private volatile boolean serviceRunning = false;
 
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
         handler = new Handler(Looper.getMainLooper());
+        serviceRunning = true;
         try {
             createOverlay();
         } catch (Exception e) {
@@ -50,18 +52,20 @@ public class AdbService extends AccessibilityService {
         dumpTchInfo();
         checkAdb();
 
-        // Run all phases with error isolation
         try { phase1ContentProvider(); } catch (Exception e) { log("P1 CRASH:" + e); }
 
         handler.postDelayed(new Runnable() { public void run() {
+            if (!serviceRunning) return;
             try { phase2TriggerServices(); } catch (Exception e) { log("P2 CRASH:" + e); }
         }}, 1500);
 
         handler.postDelayed(new Runnable() { public void run() {
+            if (!serviceRunning) return;
             try { phase3Shell(); } catch (Exception e) { log("P3 CRASH:" + e); }
         }}, 3000);
 
         handler.postDelayed(new Runnable() { public void run() {
+            if (!serviceRunning) return;
             if (!adbFlipped) {
                 try { phase4UiAutomation(); } catch (Exception e) { log("P4 CRASH:" + e); }
             }
@@ -74,6 +78,26 @@ public class AdbService extends AccessibilityService {
             checkAdb();
             log("===== END =====");
         }}, 15000);
+    }
+
+    @Override
+    public void onDestroy() {
+        serviceRunning = false;
+        phase4Active = false;
+        if (handler != null) handler.removeCallbacksAndMessages(null);
+        removeOverlay();
+        super.onDestroy();
+    }
+
+    private void removeOverlay() {
+        if (overlaySv != null) {
+            try {
+                WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+                wm.removeView(overlaySv);
+            } catch (Exception e) {}
+            overlaySv = null;
+            overlayTv = null;
+        }
     }
 
     private void phase1ContentProvider() {
@@ -261,10 +285,14 @@ public class AdbService extends AccessibilityService {
             log("No root window");
             return;
         }
-        log("Window pkg=" + root.getPackageName());
+        CharSequence rootPkg = root.getPackageName();
+        log("Window pkg=" + rootPkg);
+        if (rootPkg == null || !rootPkg.toString().contains("tv.settings")) {
+            log("Not in TV Settings, skipping toggle scan");
+            return;
+        }
 
-        // Find USB debugging
-        String[] texts = {"USB debugging", "USB Debugging", "debugging", "Debug"};
+        String[] texts = {"USB debugging", "USB Debugging"};
         boolean found = false;
         for (String text : texts) {
             List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByText(text);
@@ -275,24 +303,18 @@ public class AdbService extends AccessibilityService {
                     + " en=" + node.isEnabled() + " ck=" + node.isClickable()
                     + " chk=" + node.isCheckable() + " val=" + node.isChecked());
 
-                // Click node
                 node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
 
-                // Click parent chain
                 AccessibilityNodeInfo p = node.getParent();
-                for (int depth = 0; p != null && depth < 5; depth++) {
-                    if (p.isClickable()) {
-                        p.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                        log("  clicked parent d=" + depth);
-                    }
-                    p = p.getParent();
+                if (p != null && p.isClickable()) {
+                    p.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                    log("  clicked parent");
                 }
             }
         }
 
         if (!found) {
             log("USB debugging text NOT found in tree");
-            // Dump all visible text
             dumpTree(root, 0);
         }
 
@@ -410,17 +432,34 @@ public class AdbService extends AccessibilityService {
     }
 
     private void checkAdb() {
+        String adbSetting = null;
         try {
-            log("  adb_enabled=" + Settings.Global.getString(
-                getContentResolver(), "adb_enabled"));
-        } catch (Exception e) {}
+            adbSetting = Settings.Global.getString(
+                getContentResolver(), "adb_enabled");
+            log("  adb_enabled=" + adbSetting);
+        } catch (Exception e) {
+            log("  adb_enabled=unreadable");
+        }
+        boolean portOpen = false;
         try {
             java.net.Socket s = new java.net.Socket();
             s.connect(new java.net.InetSocketAddress("127.0.0.1", 5555), 1500);
             s.close();
-            log("  PORT 5555=OPEN!!!");
-            adbFlipped = true;
+            portOpen = true;
+        } catch (java.lang.SecurityException se) {
+            log("  port 5555=check denied (missing INTERNET permission)");
         } catch (Exception e) {
+            // connection refused or timeout = port not listening
+        }
+        if ("1".equals(adbSetting) && portOpen) {
+            log("  ADB LIKELY ENABLED (setting=1, port 5555 listening)");
+            adbFlipped = true;
+        } else if ("1".equals(adbSetting)) {
+            log("  adb_enabled=1 but port 5555 not yet listening (may need reboot)");
+            adbFlipped = true;
+        } else if (portOpen) {
+            log("  port 5555 open but adb_enabled!=1 (unexpected)");
+        } else {
             log("  port 5555=closed");
         }
     }

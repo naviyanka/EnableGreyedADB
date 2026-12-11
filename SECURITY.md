@@ -8,7 +8,9 @@ This project documents security research on consumer Android TV set-top boxes th
 
 ### In This Project's Code
 
-If you discover a vulnerability in this project's code, build pipeline, or release process (e.g., the APK could be used maliciously, or the signing/release chain could be compromised), please report it via [GitHub Security Advisories](https://github.com/naviyanka/EnableGreyedADB/security/advisories/new) or email the maintainer directly.
+If you discover a vulnerability in this project's code, build pipeline, or release process (e.g., the APK could be used maliciously, or the signing/release chain could be compromised), please report it via [GitHub private vulnerability reporting](https://github.com/naviyanka/EnableGreyedADB/security/advisories/new).
+
+> **Note:** GitHub private vulnerability reporting needs to be enabled in the repository's Security settings by the maintainer. If the link above doesn't work, open a regular issue titled "Security concern" and describe the category of issue without including sensitive technical details. The maintainer will follow up privately.
 
 ### In Device Firmware
 

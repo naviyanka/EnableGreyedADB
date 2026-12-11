@@ -33,7 +33,7 @@ This project started as one person's research into their own Airtel Xstream box 
 |-------------|-------|---------|---------|--------|-------|-------------|
 | Technicolor | HSW4026ATL | 11 | Content provider | Reproduced | [Guide](#step-by-step-guide) | [@naviyanka](https://github.com/naviyanka), [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) |
 | Skyworth | HY0001 (MStar) | 10 | Broadcast intent | Reported | [Guide](skyworth-hy0001/) | [@Im-1ucky](https://github.com/Im-1ucky) |
-| Skyworth | HY0001 (MediaTek) | 10 | *Investigating* | Mixed | [Issue #3](https://github.com/naviyanka/EnableGreyedADB/issues/3) | [@pankajsharmamp](https://github.com/pankajsharmamp) |
+| Skyworth | HY0001 (MediaTek) | 10 | *Investigating* | Failed (1 report) | [Issue #3](https://github.com/naviyanka/EnableGreyedADB/issues/3) | [@pankajsharmamp](https://github.com/pankajsharmamp) |
 | Technicolor | UIW4078ATL | 14 | *None found* | Unsupported | [Issue #1](https://github.com/naviyanka/EnableGreyedADB/issues/1) | [@TechMorgan](https://github.com/TechMorgan) |
 
 **Tested on a different device?** Open a [Device Compatibility Report](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml) — even failed tests help the community.

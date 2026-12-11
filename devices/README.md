@@ -18,7 +18,7 @@ Structured compatibility data for all tested devices. See [`compatibility.json`]
 |-------------|-------|---------|---------|----------|---------|--------|-------|-------------|
 | Technicolor | HSW4026ATL | Broadcom | 11 | Airtel | Content provider | Community reproduced | [Guide](../README.md) | [@naviyanka](https://github.com/naviyanka), [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) |
 | Skyworth | HY0001 | MStar | 10 | Airtel | Broadcast intent | Community reported | [Guide](../skyworth-hy0001/) | [@Im-1ucky](https://github.com/Im-1ucky) |
-| Skyworth | HY0001 | MediaTek | 10 | Airtel | *Unknown* | Mixed results | — | [@pankajsharmamp](https://github.com/pankajsharmamp) |
+| Skyworth | HY0001 | MediaTek | 10 | Airtel | *Unknown* | Failed (1 report) | — | [@pankajsharmamp](https://github.com/pankajsharmamp) |
 | Technicolor | UIW4078ATL | Unknown | 14 | Airtel | *None found* | Unsupported | — | [@TechMorgan](https://github.com/TechMorgan), [@bharathraj0643](https://github.com/bharathraj0643) |
 
 ### Important: Same Model, Different Hardware

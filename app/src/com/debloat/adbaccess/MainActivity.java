@@ -161,7 +161,9 @@ public class MainActivity extends Activity {
             java.net.Socket s = new java.net.Socket();
             s.connect(new java.net.InetSocketAddress("127.0.0.1", 5555), 1500);
             s.close();
-            sb.append("OPEN!!!\n");
+            sb.append("LISTENING (adbd likely running)\n");
+        } catch (java.lang.SecurityException se) {
+            sb.append("check denied\n");
         } catch (Exception e) {
             sb.append("closed\n");
         }
