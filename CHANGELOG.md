@@ -1,5 +1,13 @@
 # Changelog
 
+## Diagnostic companion (PR #8)
+
+- Added optional read-only diagnostic companion (`com.debloat.adbdiagnostics`), separate from the original application.
+- Reads the Android debugging setting and tests local port 5555 reachability on explicit user request.
+- Does not enable ADB, change device settings, or use an accessibility service.
+- Source and CI build independently reviewed. Not validated on physical hardware.
+- Closed superseded PR #4 and PR #9.
+
 ## Community documentation
 
 - Added a device evidence database and a human-readable compatibility table.
