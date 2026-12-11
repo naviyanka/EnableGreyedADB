@@ -26,7 +26,7 @@ The original [EnableADB.apk](app/EnableADB.apk) is the maintainer-tested researc
 
 ## Experimental diagnostic companion
 
-A separate, optional, read-only diagnostic application (`com.debloat.adbdiagnostics`) is available in [app/src](app/). It reads the Android debugging setting and tests local port 5555 reachability on explicit user request. It does not enable ADB or change any device setting. Its source and CI build have been independently reviewed. It has not been validated on physical hardware. See [app/README.md](app/README.md) for details.
+A separate, optional, read-only diagnostic application (`com.debloat.adbdiagnostics`) is available in [app/](app/). It reads the Android debugging setting and tests local port 5555 reachability on explicit user request. It does not enable ADB or change any device setting. Its source and CI build have been independently reviewed. It has not been validated on physical hardware.
 
 ## Contribute
 
