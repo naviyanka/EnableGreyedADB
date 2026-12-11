@@ -1,0 +1,21 @@
+name: "Bug report"
+description: "Report a reproducible app or repository defect"
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. Share only selected, redacted observations. Omit full dumps, serial numbers, account identifiers, addresses, credentials, keys, and unpublished vulnerability details. See SECURITY.md for private reporting guidance."
+  - type: input
+    id: revision
+    attributes:
+      label: "Affected file or version"
+      description: "Include a commit, path or artifact checksum if available."
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: "Expected and observed behavior"
+      description: "Describe the problem and minimal safe reproduction for an ordinary bug."
+    validations:
+      required: true

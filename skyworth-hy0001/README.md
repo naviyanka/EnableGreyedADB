@@ -1,10 +1,12 @@
 # Skyworth HY0001 (Airtel Xstream Box, Android 10) — ADB Enable
 
-**Discovered by [@Im-1ucky](https://github.com/Im-1ucky)** — [original writeup](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7375483762)
+**Discovered by [@Im-1ucky](https://github.com/Im-1ucky)** — [original writeup](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574)
 
 Enables persistent Wi-Fi ADB (port 5555) on the Skyworth HY0001 variant of the Airtel Xstream Box without root, bootloader unlock, or USB cable.
 
 ---
+
+This guide records a historical report on one HY0001 variant. See the [device observations](../devices/) for separate results and validation limits.
 
 ## Device Info
 
