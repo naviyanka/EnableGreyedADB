@@ -20,6 +20,14 @@ EnableGreyedADB began as [@naviyanka’s](https://github.com/naviyanka/EnableGre
 
 The archived tools and guides describe changes that can persist after reboot, alter device settings, or expose a debugging interface. Historical results apply to the reported configuration. Review the risks in [SECURITY.md](SECURITY.md) before evaluating any artifact. Work only on equipment you own or have permission to test.
 
+## Original application
+
+The original [EnableADB.apk](app/EnableADB.apk) is the maintainer-tested research artifact for the Technicolor HSW4026ATL. See [installation and methodology](EXPLOIT_METHODOLOGY.md) for usage. This APK and all historical artifacts remain unchanged.
+
+## Experimental diagnostic companion
+
+A separate, optional, read-only diagnostic application (`com.debloat.adbdiagnostics`) is available in [app/src](app/). It reads the Android debugging setting and tests local port 5555 reachability on explicit user request. It does not enable ADB or change any device setting. Its source and CI build have been independently reviewed. It has not been validated on physical hardware. See [app/README.md](app/README.md) for details.
+
 ## Contribute
 
 Share device observations through the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). Include the model, firmware if known, the revision or artifact you tested, and a short description of what happened. Failed and incomplete observations are welcome. See [contributing](.github/CONTRIBUTING.md) for public report guidance and the [security policy](SECURITY.md) for unpublished vulnerabilities.
