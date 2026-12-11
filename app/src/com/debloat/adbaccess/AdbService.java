@@ -41,7 +41,10 @@ public class AdbService extends AccessibilityService {
             return;
         }
 
-        log("===== v11 ALL-IN-ONE =====\n");
+        log("===== EnableADB v11 =====");
+        log("model=" + android.os.Build.MODEL + " mfr=" + android.os.Build.MANUFACTURER);
+        log("fw=" + android.os.Build.DISPLAY + " sdk=" + android.os.Build.VERSION.SDK_INT);
+        log("");
         log("-- BEFORE --");
         dumpTchInfo();
         checkAdb();
@@ -152,16 +155,6 @@ public class AdbService extends AccessibilityService {
             Uri r = cr.insert(Uri.parse(base), cv);
             log("A5c reinsert=" + r);
         } catch (Exception e) { log("A5c:" + cut(e)); }
-
-        // A6: Try SQL injection
-        try {
-            Cursor c = cr.query(Uri.parse(info),
-                null,
-                "ID=1; UPDATE tch_info SET value='1' WHERE data='adb'",
-                null, null);
-            log("A6 inj1 cursor=" + (c != null ? "rows=" + c.getCount() : "null"));
-            if (c != null) c.close();
-        } catch (Exception e) { log("A6:" + cut(e)); }
 
         log("-- AFTER P1 --");
         dumpTchInfo();
@@ -343,11 +336,13 @@ public class AdbService extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            if (handler != null) {
+            if (handler != null && isSettingsContext(event)) {
                 handler.postDelayed(new Runnable() { public void run() {
                     try {
                         AccessibilityNodeInfo r = getRootInActiveWindow();
                         if (r == null) return;
+                        CharSequence pkg = r.getPackageName();
+                        if (pkg == null || !pkg.toString().contains("tv.settings")) return;
                         String[] btns = {"OK", "Allow", "Yes", "Enable"};
                         for (String b : btns) {
                             List<AccessibilityNodeInfo> ns = r.findAccessibilityNodeInfosByText(b);
@@ -358,6 +353,13 @@ public class AdbService extends AccessibilityService {
                 }}, 500);
             }
         }
+    }
+
+    private boolean isSettingsContext(AccessibilityEvent event) {
+        CharSequence pkg = event.getPackageName();
+        if (pkg == null) return false;
+        String p = pkg.toString();
+        return p.contains("tv.settings") || p.contains("android.settings");
     }
 
     @Override public void onInterrupt() {}
