@@ -1,0 +1,34 @@
+name: Android development candidate
+
+on:
+  push:
+    branches: [improvement/application-safety]
+  pull_request:
+    branches: [master]
+    paths: ['app/**', '.github/workflows/application-safety.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android platform and build-tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0"'
+      - name: Run probe tests and build and verify development APK
+        run: bash app/build-development.sh "$RUNNER_TEMP/enablegreyedadb-development"
+      - name: Upload development APK and verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: enablegreyedadb-development-${{ github.sha }}
+          path: ${{ runner.temp }}/enablegreyedadb-development/artifacts/
+          if-no-files-found: error
+          retention-days: 7
