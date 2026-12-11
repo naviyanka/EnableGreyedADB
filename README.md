@@ -1,10 +1,44 @@
 # EnableGreyedADB
 
-**Enable USB Debugging on Android TV set-top boxes where the ADB toggle is greyed out.**
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![GitHub issues](https://img.shields.io/github/issues/naviyanka/EnableGreyedADB)](https://github.com/naviyanka/EnableGreyedADB/issues)
 
-Tested on the **Airtel Xstream Smart Box** (Technicolor HSW4026ATL, Android 11, SDK 30), where USB Debugging is locked by the operator. This exploit uses the Technicolor content provider to flip `adb_enabled` via an Accessibility Service — no root, no unlocked bootloader required.
+**Enable greyed-out USB Debugging on operator-locked Android TV set-top boxes — no root, no bootloader unlock.**
 
-This same approach may work on other Technicolor-based Android TV devices where the manufacturer exposes a writable content provider.
+This project started as one person's research into their own Airtel Xstream box and has grown into a community-driven effort covering multiple hardware variants. Working exploits exist for two device families, with community testing ongoing for others.
+
+> **If this project helped you unlock your device, consider giving it a star** — it helps others find it.
+
+---
+
+## Quick Start
+
+**1. Which device do you have?**
+
+| If your model is... | Use this guide |
+|---------------------|---------------|
+| **Technicolor HSW4026ATL** (Airtel Xstream Smart Box, Android 11) | [Technicolor Guide](#step-by-step-guide) below |
+| **Skyworth HY0001** (Airtel Xstream Box, Android 10) | [`skyworth-hy0001/`](skyworth-hy0001/) |
+| **Something else** | Check [Device Compatibility](devices/) or [find your own exploit](EXPLOIT_METHODOLOGY.md) |
+
+**2. Don't know your model?** Go to `Settings > Device Preferences > About > Model`.
+
+**3. Already have ADB enabled?** Skip to the [Debloat Guide](CLEANYOURTV_GUIDE.md).
+
+---
+
+## Tested Devices
+
+| Manufacturer | Model | Android | Exploit | Status | Guide | Contributor |
+|-------------|-------|---------|---------|--------|-------|-------------|
+| Technicolor | HSW4026ATL | 11 | Content provider | Reproduced | [Guide](#step-by-step-guide) | [@naviyanka](https://github.com/naviyanka), [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) |
+| Skyworth | HY0001 (MStar) | 10 | Broadcast intent | Reported | [Guide](skyworth-hy0001/) | [@Im-1ucky](https://github.com/Im-1ucky) |
+| Skyworth | HY0001 (MediaTek) | 10 | *Investigating* | Mixed | [Issue #3](https://github.com/naviyanka/EnableGreyedADB/issues/3) | [@pankajsharmamp](https://github.com/pankajsharmamp) |
+| Technicolor | UIW4078ATL | 14 | *None found* | Unsupported | [Issue #1](https://github.com/naviyanka/EnableGreyedADB/issues/1) | [@TechMorgan](https://github.com/TechMorgan) |
+
+**Tested on a different device?** Open a [Device Compatibility Report](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml) — even failed tests help the community.
+
+Full database with chipset details, verification levels, and evidence links: [`devices/`](devices/)
 
 ---
 
@@ -12,21 +46,14 @@ This same approach may work on other Technicolor-based Android TV devices where 
 
 - [Background](#background)
 - [What You Need](#what-you-need)
-- [Step-by-Step Guide](#step-by-step-guide)
-  - [Step 1: Factory Reset](#step-1-factory-reset)
-  - [Step 2: Access Settings](#step-2-access-settings)
-  - [Step 3: Install Play Store Apps](#step-3-install-play-store-apps)
-  - [Step 4: Take a Screenshot](#step-4-take-a-screenshot)
-  - [Step 5: Transfer the APK](#step-5-transfer-the-apk)
-  - [Step 6: Install the APK on STB](#step-6-install-the-apk-on-stb)
-  - [Step 7: Enable the Accessibility Service](#step-7-enable-the-accessibility-service)
-  - [Step 8: Connect via ADB](#step-8-connect-via-adb)
+- [Step-by-Step Guide](#step-by-step-guide) (Technicolor HSW4026ATL)
 - [How It Works](#how-it-works)
 - [Building from Source](#building-from-source)
 - [Troubleshooting](#troubleshooting)
-- [Next Steps: Debloat with CleanYourTV](#next-steps-debloat-with-cleanyourtv)
+- [After ADB: Debloat Guide](#after-adb-debloat-guide)
 - [Different Device? Find Your Own Exploit](#different-device-find-your-own-exploit)
-- [Disclaimer](#disclaimer)
+- [Research History and Credits](#research-history-and-credits)
+- [Contributing](#contributing)
 
 ---
 
@@ -55,7 +82,9 @@ Once ADB is enabled, you can connect from your computer and have full shell acce
 
 ## Step-by-Step Guide
 
-### Step 1: Factory Reset
+> This guide is for the **Technicolor HSW4026ATL**. For Skyworth HY0001, see [`skyworth-hy0001/`](skyworth-hy0001/).
+
+### Step 1: Factory Reset (optional)
 
 If you haven't already, factory reset your STB to start clean:
 
@@ -103,13 +132,11 @@ Now that SFTTV is working between your phone and STB:
 
 **Option A: Use the pre-built APK**
 
-1. Download [`EnableADB.apk`](app/EnableADB.apk) from this repository to your phone
+1. Download `EnableADB.apk` from the [latest release](https://github.com/naviyanka/EnableGreyedADB/releases) (or from [`app/EnableADB.apk`](app/EnableADB.apk))
 2. Open SFTTV on your phone
 3. Send the APK to the STB
 
-**Option B: Build the APK yourself**
-
-See [Building from Source](#building-from-source) below, then transfer the built APK to your phone and send it to the STB via SFTTV.
+**Option B: Build the APK yourself** — see [Building from Source](#building-from-source)
 
 ### Step 6: Install the APK on STB
 
@@ -207,43 +234,33 @@ As a last resort, the Accessibility Service:
 
 ### Prerequisites
 
-- **Java JDK 21** (or 17+)
-- **Android SDK** with:
-  - Build Tools 36.0.0 (or similar)
-  - Platform `android-34` or higher
+- **Java JDK 17+** (21 recommended)
+- **Android SDK** with Build Tools 33+ and platform `android-29` or higher
 
-### Build
-
-**Windows (PowerShell):**
+### Windows (PowerShell)
 
 ```powershell
-# Set paths (adjust for your system)
 $SDK = "$env:LOCALAPPDATA\Android\Sdk"
 $BT  = "$SDK\build-tools\36.0.0"
-$AJ  = "$SDK\platforms\android-34\android.jar"  # or android-37.0
+$AJ  = "$SDK\platforms\android-34\android.jar"
 $JDK = "C:\Program Files\Java\jdk-21"
 $P   = "path\to\EnableGreyedADB\app"
 
-# Compile Java
 & "$JDK\bin\javac.exe" -source 8 -target 8 -bootclasspath $AJ `
     -d "$P\classes" `
     "$P\src\com\debloat\adbaccess\AdbService.java" `
     "$P\src\com\debloat\adbaccess\MainActivity.java"
 
-# Convert to DEX
-& "$BT\d8.bat" --min-api 21 --output "$P\out" (Get-ChildItem "$P\classes" -Recurse -Filter "*.class" | % { $_.FullName })
+& "$BT\d8.bat" --min-api 21 --output "$P\out" `
+    (Get-ChildItem "$P\classes" -Recurse -Filter "*.class" | % { $_.FullName })
 
-# Compile resources
 & "$BT\aapt2.exe" compile --dir "$P\res" -o "$P\compiled_res.zip"
 
-# Link APK
 & "$BT\aapt2.exe" link -I $AJ --manifest "$P\AndroidManifest.xml" `
     --min-sdk-version 21 --target-sdk-version 29 -o "$P\app-unaligned.apk" "$P\compiled_res.zip"
 
-# Add DEX
 & "$JDK\bin\jar.exe" uf "$P\app-unaligned.apk" -C "$P\out" classes.dex
 
-# Align
 & "$BT\zipalign.exe" -f 4 "$P\app-unaligned.apk" "$P\app-aligned.apk"
 
 # Generate keystore (first time only)
@@ -251,12 +268,11 @@ $P   = "path\to\EnableGreyedADB\app"
     -keyalg RSA -keysize 2048 -validity 10000 `
     -storepass android -keypass android -dname "CN=debloat"
 
-# Sign
 & "$BT\apksigner.bat" sign --ks "$P\ks.jks" --ks-pass pass:android `
     --key-pass pass:android --out "$P\EnableADB.apk" "$P\app-aligned.apk"
 ```
 
-**Linux/macOS:**
+### Linux / macOS
 
 ```bash
 SDK="$HOME/Android/Sdk"
@@ -299,63 +315,76 @@ keytool -genkeypair -keystore "$P/ks.jks" -alias a \
 | APK won't install | Go to Settings > Security > Unknown sources > Enable for SFTTV or the file manager. |
 | Accessibility Service not listed | Reboot the STB after installing the APK. |
 | ADB doesn't enable (port 5555 closed) | Try rebooting the STB. The content provider write persists and may take effect on next boot. |
-| `adb connect` refused | Check the STB's IP address. Ensure your computer is on the same network. Try `adb connect <IP>:5555`. |
+| `adb connect` refused | Check the STB's IP address. Ensure your computer is on the same network. |
 | ADB works but disconnects after reboot | The content provider write should persist across reboots. If not, re-enable the Accessibility Service. |
+| Launcher not working after install | Disable BOTH `com.airtel.tv` AND `com.tataelxsi.icx` BEFORE installing any launcher. See [Debloat Guide](CLEANYOURTV_GUIDE.md). |
 
 ---
 
-## Tested Devices
-
-| Device | Model | Android | Exploit | Guide | Contributor |
-|--------|-------|---------|---------|-------|-------------|
-| Airtel Xstream Smart Box | Technicolor HSW4026ATL | Android 11 (SDK 30) | Content provider write | [README](README.md) | [@naviyanka](https://github.com/naviyanka) |
-| Airtel Xstream Smart Box | Technicolor HSW4026ATL (fw 5.0.2803) | Android 11 (SDK 30) | Content provider write | [README](README.md) | [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) |
-| Airtel Xstream Box | Skyworth HY0001 (MStar) | Android 10 (SDK 29) | Broadcast intent | [skyworth-hy0001/](skyworth-hy0001/) | [@Im-1ucky](https://github.com/Im-1ucky) |
-
-If you test on another device, please open an issue or PR with results. See the [Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md) for how to find exploits on untested devices.
-
----
-
-## Next Steps: Debloat with CleanYourTV
+## After ADB: Debloat Guide
 
 Once ADB is enabled, you can fully debloat and customize your Airtel Xstream Smart Box using the [CleanYourTV](https://github.com/Gathin23/cleanyourtv) launcher.
 
-We've written a **complete step-by-step debloat guide** that covers:
+**[Read the CleanYourTV Debloat Guide](CLEANYOURTV_GUIDE.md)** — includes:
+- Safely disabling ~40 bloatware packages
+- Performance optimization for 1.5GB RAM
+- Locking down OTA updates
+- Fixing Chromecast after debloat
+- A ready-to-use **AI prompt** that automates the entire process
+- Full restore script
 
-- Installing and configuring CleanYourTV launcher
-- Safely disabling ~40 bloatware packages (Airtel, telemetry, Google, OEM)
-- Performance optimization for the 1.5GB RAM device
-- Locking down OTA updates to prevent reverting changes
-- Fixing Chromecast (Cast receiver not initializing after debloat)
-- Launcher dock and home screen configuration
-- A ready-to-use **Claude prompt** that automates the entire process
-- Full restore script to undo everything
-
-**[Read the CleanYourTV Debloat Guide](CLEANYOURTV_GUIDE.md)**
-
-This debloat process was developed using [CleanYourTV by Gathin23](https://github.com/Gathin23/cleanyourtv) as the launcher and starting point. Full credit to [@Gathin23](https://github.com/Gathin23) for the launcher and the idea.
+Credit to [@Gathin23](https://github.com/Gathin23) for the [CleanYourTV](https://github.com/Gathin23/cleanyourtv) launcher.
 
 ---
 
 ## Different Device? Find Your Own Exploit
 
-The EnableADB exploit in this repo is specific to the **Technicolor HSW4026ATL**. If you have a different set-top box (Skyworth, MStar, ARRIS, Amlogic, Vantiva UIW, etc.), the same content provider may not exist — but the **methodology** is universal.
+The exploits in this repo are specific to their tested hardware. If you have a different set-top box, the same content provider or broadcast receiver may not exist — but the **methodology** is universal.
 
-We've documented our entire reverse engineering process — from the first recon app that just displayed device info, through 11 iterations of discovery, to the final working exploit. The guide includes:
+**[Read the Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md)** — documents:
+- Our full reverse engineering journey (11 app versions from first recon to working exploit)
+- A universal 8-step methodology for probing any Android TV device
+- Code snippets for every reconnaissance step
+- A ready-to-use **[AI prompt](EXPLOIT_METHODOLOGY.md#universal-ai-prompt-for-any-device)** that builds recon APKs for your device
+- Manufacturer-specific tips (Skyworth/MStar, ARRIS, Amlogic, Vantiva)
 
-- **How we discovered the exploit** step by step (all 11 app versions and what each one found)
-- **A universal methodology** for probing any Android TV device (enumerate providers, audit permissions, test writes, trigger services)
-- **Code snippets** for every reconnaissance step
-- **A ready-to-use Claude prompt** that builds recon APKs for YOUR device and systematically finds exploitable content providers
-- **Manufacturer-specific tips** for Skyworth, MStar, ARRIS, Amlogic, and Vantiva devices
+---
 
-**[Read the Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md)**
+## Research History and Credits
+
+This project began in November 2026 as personal research by [@naviyanka](https://github.com/naviyanka) into their own Airtel Xstream Smart Box (Technicolor HSW4026ATL). The original exploit was developed through 11 iterations of reconnaissance and testing, using [Claude (AI)](https://claude.com) as a reverse engineering partner.
+
+The project has since grown through community contributions:
+
+| Contributor | Contribution |
+|------------|-------------|
+| [@naviyanka](https://github.com/naviyanka) | Original Technicolor exploit, all documentation, project maintenance |
+| [@Im-1ucky](https://github.com/Im-1ucky) | Discovered Skyworth HY0001 broadcast exploit — a completely different attack surface |
+| [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) | Independently confirmed HSW4026ATL exploit, discovered second launcher watcher (`com.tataelxsi.icx`), documented system app reinstall technique |
+| [@pankajsharmamp](https://github.com/pankajsharmamp) | Tested on HY0001 MediaTek variant, shared full package list revealing hardware diversity |
+| [@TechMorgan](https://github.com/TechMorgan) | Researched UIW4078ATL (Android 14), confirmed as different device class |
+| [@bharathraj0643](https://github.com/bharathraj0643) | Additional UIW4078ATL testing |
+| [@Arnav-Sood03](https://github.com/Arnav-Sood03) | UIW4078ATL research participation |
+
+The debloat workflow builds on [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv).
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for guidelines.
+
+**Quick links:**
+- [Report your device](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml)
+- [Report a bug](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=bug-report.yml)
+- [Share a new exploit](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=research-contribution.yml)
+- [Security policy](SECURITY.md)
 
 ---
 
 ## Disclaimer
 
-This tool is provided for **educational and personal use** on devices you own. Enabling ADB bypasses operator restrictions. Use responsibly and at your own risk.
+This tool is provided for **educational and personal use** on devices you own. Enabling ADB bypasses operator restrictions. Use responsibly and at your own risk. All techniques documented here are reversible via factory reset.
 
 ---
 
