@@ -1,0 +1,54 @@
+name: Bug Report
+description: Report a problem with an existing exploit or guide
+title: "[Bug] <Short description>"
+labels: ["type: bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If the exploit simply doesn't work on your device**, please use the
+        **Device Compatibility Report** template instead — that's not a bug,
+        it's an unsupported device.
+
+        This template is for issues with the app, documentation, or build process
+        on a device that is listed as supported.
+
+        **Privacy:** Do not include serial numbers, MAC addresses, Wi-Fi passwords,
+        or account credentials in screenshots or diagnostic output.
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and Firmware
+      placeholder: "e.g., Technicolor HSW4026ATL, fw 5.0.2803, Android 11"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: "Describe the bug. Include error messages, overlay output, or screenshots. Redact any serial numbers, MAC addresses, or account identifiers before uploading."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: "How can we reproduce this?"
+      placeholder: |
+        1. Install EnableADB.apk
+        2. Enable accessibility service
+        3. ...
+
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      placeholder: "e.g., v11, ADBTrigger v1.0.0"

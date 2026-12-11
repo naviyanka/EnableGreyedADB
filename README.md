@@ -1,5 +1,7 @@
 # EnableGreyedADB
 
+[![Validate](https://github.com/naviyanka/EnableGreyedADB/actions/workflows/validate.yml/badge.svg)](https://github.com/naviyanka/EnableGreyedADB/actions/workflows/validate.yml)
+
 **Enable USB Debugging on Android TV set-top boxes where the ADB toggle is greyed out.**
 
 Tested on the **Airtel Xstream Smart Box** (Technicolor HSW4026ATL, Android 11, SDK 30), where USB Debugging is locked by the operator. This exploit uses the Technicolor content provider to flip `adb_enabled` via an Accessibility Service — no root, no unlocked bootloader required.
@@ -24,8 +26,10 @@ This same approach may work on other Technicolor-based Android TV devices where 
 - [How It Works](#how-it-works)
 - [Building from Source](#building-from-source)
 - [Troubleshooting](#troubleshooting)
+- [Device Compatibility](#device-compatibility)
 - [Next Steps: Debloat with CleanYourTV](#next-steps-debloat-with-cleanyourtv)
 - [Different Device? Find Your Own Exploit](#different-device-find-your-own-exploit)
+- [Contributors](#contributors)
 - [Disclaimer](#disclaimer)
 
 ---
@@ -304,15 +308,18 @@ keytool -genkeypair -keystore "$P/ks.jks" -alias a \
 
 ---
 
-## Tested Devices
+## Device Compatibility
 
-| Device | Model | Android | Exploit | Guide | Contributor |
-|--------|-------|---------|---------|-------|-------------|
-| Airtel Xstream Smart Box | Technicolor HSW4026ATL | Android 11 (SDK 30) | Content provider write | [README](README.md) | [@naviyanka](https://github.com/naviyanka) |
-| Airtel Xstream Smart Box | Technicolor HSW4026ATL (fw 5.0.2803) | Android 11 (SDK 30) | Content provider write | [README](README.md) | [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) |
-| Airtel Xstream Box | Skyworth HY0001 (MStar) | Android 10 (SDK 29) | Broadcast intent | [skyworth-hy0001/](skyworth-hy0001/) | [@Im-1ucky](https://github.com/Im-1ucky) |
+| Device | Model | Android | Exploit | Status | Contributor |
+|--------|-------|---------|---------|--------|-------------|
+| Airtel Xstream Smart Box | Technicolor HSW4026ATL | 11 | [Content provider write](#phase-1-content-provider-exploit) | Working (reproduced) | [@naviyanka](https://github.com/naviyanka), [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) |
+| Airtel Xstream Box | Skyworth HY0001 (MStar) | 10 | [Broadcast receiver](skyworth-hy0001/) | Working (1 report) | [@Im-1ucky](https://github.com/Im-1ucky) |
+| Airtel Xstream Box | Skyworth HY0001 (MediaTek) | 10 | Unknown | Failed (1 report) | [@pankajsharmamp](https://github.com/pankajsharmamp) |
+| Airtel Xstream IPTV Box | Technicolor UIW4078ATL | 14 | None found | Untested | [@TechMorgan](https://github.com/TechMorgan), [@bharathraj0643](https://github.com/bharathraj0643) |
 
-If you test on another device, please open an issue or PR with results. See the [Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md) for how to find exploits on untested devices.
+Full details and evidence links: [devices/compatibility.json](devices/compatibility.json)
+
+**Different device?** See the [Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md) for how to find exploits on untested devices. Tested a device not listed here? Open a [device report](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml).
 
 ---
 
@@ -350,6 +357,22 @@ We've documented our entire reverse engineering process — from the first recon
 - **Manufacturer-specific tips** for Skyworth, MStar, ARRIS, Amlogic, and Vantiva devices
 
 **[Read the Exploit Methodology Guide](EXPLOIT_METHODOLOGY.md)**
+
+---
+
+## Contributors
+
+| Who | Contribution |
+|-----|-------------|
+| [@naviyanka](https://github.com/naviyanka) | Original research, Technicolor exploit, project creator |
+| [@Im-1ucky](https://github.com/Im-1ucky) | Discovered Skyworth broadcast receiver exploit ([writeup](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574)) |
+| [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) | Independently reproduced on HSW4026ATL, discovered `com.tataelxsi.icx` watcher ([report](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104)) |
+| [@pankajsharmamp](https://github.com/pankajsharmamp) | Tested MediaTek HY0001 variant ([issue #3](https://github.com/naviyanka/EnableGreyedADB/issues/3)) |
+| [@TechMorgan](https://github.com/TechMorgan) | UIW4078ATL research ([issue #1](https://github.com/naviyanka/EnableGreyedADB/issues/1)) |
+| [@bharathraj0643](https://github.com/bharathraj0643) | UIW4078ATL research ([issue #1](https://github.com/naviyanka/EnableGreyedADB/issues/1)) |
+| [@Gathin23](https://github.com/Gathin23) | [CleanYourTV](https://github.com/Gathin23/cleanyourtv) launcher — debloat starting point |
+
+Want to contribute? See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ---
 

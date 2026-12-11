@@ -1,0 +1,115 @@
+name: Validate
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+jobs:
+  lint-markdown:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v19
+        with:
+          globs: "**/*.md"
+          config: ".github/markdown-link-check.json"
+
+  validate-data:
+    name: Validate Data Files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON syntax
+        run: python3 -c "import json; json.load(open('devices/compatibility.json'))"
+
+      - name: Validate YAML syntax (issue templates)
+        run: |
+          python3 -c "
+          import yaml, glob, sys
+          errors = []
+          for f in glob.glob('.github/ISSUE_TEMPLATE/*.yml'):
+              try:
+                  yaml.safe_load(open(f))
+              except yaml.YAMLError as e:
+                  errors.append(f'{f}: {e}')
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print(f'Validated {len(glob.glob(\".github/ISSUE_TEMPLATE/*.yml\"))} templates')
+          "
+
+      - name: Validate device database schema
+        run: |
+          python3 -c "
+          import json, sys
+          db = json.load(open('devices/compatibility.json'))
+          errors = []
+          required = ['id','manufacturer','model','marketing_name','operator','android_version','sdk_level','exploit_type','result','verification_level','contributors','last_updated']
+          valid_levels = list(db['verification_levels'].keys())
+          for d in db['devices']:
+              for field in required:
+                  if field not in d:
+                      errors.append(f'{d.get(\"id\",\"?\")}: missing {field}')
+              if d.get('verification_level') not in valid_levels:
+                  errors.append(f'{d[\"id\"]}: invalid verification_level {d.get(\"verification_level\")}')
+              for c in d.get('contributors', []):
+                  if 'github' not in c or 'evidence' not in c:
+                      errors.append(f'{d[\"id\"]}: contributor missing github or evidence')
+                  ev = c.get('evidence','')
+                  if ev and not (ev.startswith('https://github.com/') or ev.startswith('https://github.com/')):
+                      errors.append(f'{d[\"id\"]}: evidence not a GitHub URL: {ev}')
+          ids = [d['id'] for d in db['devices']]
+          if len(ids) != len(set(ids)):
+              errors.append('Duplicate device IDs found')
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print(f'Validated {len(db[\"devices\"])} devices')
+          "
+
+      - name: Validate internal documentation links
+        run: |
+          python3 -c "
+          import re, os, sys
+          errors = []
+          md_files = []
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d != '.git']
+              for f in files:
+                  if f.endswith('.md'):
+                      md_files.append(os.path.join(root, f))
+          for md in md_files:
+              content = open(md).read()
+              for m in re.finditer(r'\[([^\]]*)\]\(([^)]+)\)', content):
+                  link = m.group(2)
+                  if link.startswith('http') or link.startswith('#') or link.startswith('mailto:'):
+                      continue
+                  target = link.split('#')[0].split('?')[0]
+                  if not target:
+                      continue
+                  base = os.path.dirname(md)
+                  full = os.path.normpath(os.path.join(base, target))
+                  if not os.path.exists(full):
+                      errors.append(f'{md}:{link} -> {full} not found')
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print(f'Checked {len(md_files)} markdown files')
+          "
+
+  run-tests:
+    name: Run Static Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pyyaml
+      - name: Run test suite
+        run: python -I tests/test_static_validation.py -v

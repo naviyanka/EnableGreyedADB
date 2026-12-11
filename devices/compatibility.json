@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "_description": "EnableGreyedADB device compatibility database. Machine-readable record of community-tested devices.",
+  "_version": "1.0.0",
+  "_last_updated": "2026-12-11",
+  "verification_levels": {
+    "maintainer_verified": "Tested by the project maintainer on physical hardware",
+    "community_reproduced": "Independently reproduced by a community member on the same hardware variant",
+    "community_reported": "Reported by a community member; not independently reproduced",
+    "unsupported": "Confirmed not to work; different architecture or hardened firmware",
+    "untested": "No reports; unknown compatibility"
+  },
+  "devices": [
+    {
+      "id": "technicolor-hsw4026atl",
+      "manufacturer": "Technicolor",
+      "model": "HSW4026ATL",
+      "marketing_name": "Airtel Xstream Smart Box",
+      "chipset": "Broadcom BCM72180",
+      "operator": "Airtel",
+      "android_version": "11",
+      "sdk_level": 30,
+      "firmware_versions_tested": [
+        "hsw4026atl-5.0.2803-240304"
+      ],
+      "exploit_type": "Unprotected content provider",
+      "exploit_target": "content://com.technicolor.contentprovider",
+      "exploit_mechanism": "Write adb=1 to tch_info table via Accessibility Service, trigger EnableService to apply",
+      "result": "ADB enabled, persistent across reboot",
+      "verification_level": "community_reproduced",
+      "apk": "app/EnableADB.apk",
+      "guide": "README.md",
+      "contributors": [
+        {
+          "github": "naviyanka",
+          "role": "Original researcher and developer",
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB"
+        },
+        {
+          "github": "G-Venkatakrishna",
+          "role": "Independently reproduced on firmware 5.0.2803, discovered second launcher watcher (com.tataelxsi.icx)",
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104"
+        }
+      ],
+      "notes": "G-Venkatakrishna tested on the same HSW4026ATL model with firmware 5.0.2803. Reproduction used the original EnableADB.apk from the master branch.",
+      "known_issues": [
+        "Both com.airtel.tv AND com.tataelxsi.icx must be disabled BEFORE installing a launcher",
+        "Pre-installed apps with disabled LAUNCHER components need reinstall to fix (see issue #2)"
+      ],
+      "last_updated": "2026-12-11"
+    },
+    {
+      "id": "skyworth-hy0001-mstar",
+      "manufacturer": "Skyworth",
+      "model": "HY0001",
+      "marketing_name": "Airtel Xstream Box",
+      "chipset": "MStar (inferred from firmware packages)",
+      "operator": "Airtel",
+      "android_version": "10",
+      "sdk_level": 29,
+      "firmware_versions_tested": [],
+      "exploit_type": "Weakly-gated broadcast receiver",
+      "exploit_target": "com.skyworth.sysctl.action.ENABLE_ADB",
+      "exploit_mechanism": "Send broadcast with custom install-time permission com.skyworth.sysctl.permission.broadcast; receiver in com.skyworth.sysctl.provider enables ADB and writes flag file",
+      "result": "ADB enabled, persistent across reboot",
+      "verification_level": "community_reported",
+      "apk": "skyworth-hy0001/ADBTrigger.apk",
+      "guide": "skyworth-hy0001/README.md",
+      "contributors": [
+        {
+          "github": "Im-1ucky",
+          "role": "Original discovery and exploit development",
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574"
+        }
+      ],
+      "notes": "Im-1ucky initially reported that the Technicolor exploit does not work on this device (#issuecomment-7437144902), then independently discovered the Skyworth broadcast receiver exploit (#issuecomment-7548099574). Single community report; not independently reproduced.",
+      "known_issues": [
+        "Broadcast receiver is dynamically registered on BOOT_COMPLETED — wait ~30s after boot before triggering",
+        "May need reboot after first trigger for adbd to start on port 5555",
+        "Some HY0001 units may use MediaTek SoC instead of MStar — exploit may not work on those"
+      ],
+      "last_updated": "2026-12-11"
+    },
+    {
+      "id": "skyworth-hy0001-mediatek",
+      "manufacturer": "Skyworth",
+      "model": "HY0001",
+      "marketing_name": "Airtel Xstream Box",
+      "chipset": "Reported as MediaTek (inferred from android.autoinstalls.config.mediatek.androidstb package; not confirmed by hardware inspection)",
+      "operator": "Airtel",
+      "android_version": "10",
+      "sdk_level": 29,
+      "firmware_versions_tested": [],
+      "exploit_type": "Unknown",
+      "exploit_target": null,
+      "exploit_mechanism": null,
+      "result": "ADBTrigger broadcast sent but ADB connection refused (error 10061). Single device report — may be firmware-specific rather than chipset-specific.",
+      "verification_level": "community_reported",
+      "apk": null,
+      "guide": null,
+      "contributors": [
+        {
+          "github": "pankajsharmamp",
+          "role": "Tested ADBTrigger, reported failure, shared package list",
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/3"
+        }
+      ],
+      "notes": "Chipset identification is inferred from the presence of android.autoinstalls.config.mediatek.androidstb in the package list, not from direct hardware inspection. The same HY0001 model number is used for both MStar and MediaTek variants.",
+      "known_issues": [
+        "Same HY0001 model number but possibly different SoC than MStar variant",
+        "com.skyworth.sysctl.provider exists but broadcast may be patched on this firmware",
+        "Has uid 2000 console access — ADB key injection may work as alternative"
+      ],
+      "last_updated": "2026-12-11"
+    },
+    {
+      "id": "technicolor-uiw4078atl",
+      "manufacturer": "Technicolor / Vantiva",
+      "model": "UIW4078ATL",
+      "marketing_name": "Airtel Xstream IPTV Box",
+      "chipset": "Unknown",
+      "operator": "Airtel",
+      "android_version": "14",
+      "sdk_level": 34,
+      "firmware_versions_tested": [],
+      "exploit_type": "None found",
+      "exploit_target": null,
+      "exploit_mechanism": null,
+      "result": "No working exploit found. Unknown sources installation blocked (Settings > Security & Restrictions page reported blank). One community member concluded software-only ADB enable is likely impossible on this model.",
+      "verification_level": "untested",
+      "apk": null,
+      "guide": null,
+      "contributors": [
+        {
+          "github": "TechMorgan",
+          "role": "Device research, reported installation restrictions",
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/1"
+        },
+        {
+          "github": "bharathraj0643",
+          "role": "Additional research on same model",
+          "evidence": "https://github.com/naviyanka/EnableGreyedADB/issues/1"
+        }
+      ],
+      "notes": "Community members reported that the unknown sources setting page appears blank, preventing sideloading. TechMorgan concluded that software-only ADB enable may be impossible and hardware modification may be required. No specific MDM restrictions have been confirmed by inspection — the reported limitations are from user observation, not from package or permission analysis.",
+      "known_issues": [
+        "Android 14 — significantly different device class from HSW4026ATL despite Airtel branding",
+        "Unknown sources installation blocked via Settings UI",
+        "No confirmed content provider or broadcast exploit path"
+      ],
+      "last_updated": "2026-12-11"
+    }
+  ]
+}

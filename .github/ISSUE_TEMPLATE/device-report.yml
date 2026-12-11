@@ -1,0 +1,118 @@
+name: Device Compatibility Report
+description: Report whether EnableGreyedADB works (or doesn't) on your device
+title: "[Device] <Manufacturer> <Model> — <Result>"
+labels: ["type: device-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! Your report helps the community understand which devices are supported.
+
+        **Privacy warning:** Do NOT share serial numbers, MAC addresses, Wi-Fi passwords,
+        account credentials, or private IP addresses. These are not needed and posting them
+        is a security risk.
+
+  - type: input
+    id: manufacturer
+    attributes:
+      label: Manufacturer
+      description: "Who made the hardware (not the operator)"
+      placeholder: "e.g., Technicolor, Skyworth, ARRIS, Amlogic"
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Device Model
+      description: "Settings > About > Model"
+      placeholder: "e.g., HSW4026ATL, HY0001, UIW4078ATL"
+    validations:
+      required: true
+
+  - type: input
+    id: chipset
+    attributes:
+      label: Chipset / Hardware Platform (if known)
+      description: "e.g., Broadcom, MStar, MediaTek. Check 'pm list packages' for clues (com.mstar.*, com.mediatek.*, com.broadcom.*)"
+      placeholder: "e.g., Broadcom BCM72180, MStar, MediaTek MT5862"
+
+  - type: input
+    id: operator
+    attributes:
+      label: Operator / ISP
+      description: "Who provides the STB"
+      placeholder: "e.g., Airtel, Jio, ACT, Tata Play"
+    validations:
+      required: true
+
+  - type: input
+    id: android_version
+    attributes:
+      label: Android Version and SDK Level
+      description: "Settings > About > Android version. SDK from 'getprop ro.build.version.sdk'"
+      placeholder: "e.g., Android 11 (SDK 30)"
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware / Build Number
+      description: "Settings > About > Build number"
+      placeholder: "e.g., hsw4026atl-5.0.2803-240304"
+
+  - type: input
+    id: security_patch
+    attributes:
+      label: Security Patch Level (optional)
+      description: "Settings > About > Android security patch level"
+      placeholder: "e.g., 2024-03-05"
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - "ADB enabled successfully (persistent across reboot)"
+        - "ADB enabled but does not survive reboot"
+        - "Partial success (describe below)"
+        - "Failed — no effect"
+        - "Failed — different error (describe below)"
+        - "Recon data only (sharing device info for research)"
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: App / APK Used
+      description: "Which APK did you try?"
+      placeholder: "e.g., EnableADB v11, ADBTrigger (Skyworth), custom recon APK"
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: |
+        What happened? Include the app's overlay output if possible (photo or transcription).
+        For failures, describe what you observed. For recon reports, paste relevant output.
+        Redact serial numbers, MAC addresses, and account identifiers before uploading screenshots.
+      placeholder: "Describe what happened when you ran the app..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: package_list
+    attributes:
+      label: Manufacturer Package List (optional but very helpful)
+      description: |
+        Run from a console or the recon app: pm list packages | grep <manufacturer>
+        This helps identify which exploit path might work for your device.
+      render: shell
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: "Anything else — screenshots, logcat output, related issues, etc."
