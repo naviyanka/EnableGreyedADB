@@ -109,13 +109,20 @@ adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 - **Never disable:** TV input services, remote control services, keyboard, Play Store, Play Services, the ADB enabler app (`com.technicolor.enableUpdates`)
 - **Never launch** any package whose name contains `factory`, `production`, `AT`, or `fac menu`
 
-### 4.1 Airtel Bloatware
+### 4.1 Airtel Bloatware + Launcher Watchers
 
-These are Airtel's own apps — safe to disable:
+> **CRITICAL ORDER:** Disable ALL of these BEFORE installing any third-party launcher.
+> Both `com.airtel.tv` and `com.tataelxsi.icx` contain `PACKAGE_ADDED` receivers that
+> automatically disable LAUNCHER/HOME activities of newly installed apps.
+> If you install a launcher first, it will appear broken (no home button response).
+> 
+> *Discovered by [@G-Venkatakrishna](https://github.com/G-Venkatakrishna) — `com.tataelxsi.icx` is a second watcher
+> that behaves identically to `BonnetAppRulesImplement` in `com.airtel.tv`.*
 
 ```bash
-adb shell pm disable-user --user 0 tv.airtel.xstream.tvapp
 adb shell pm disable-user --user 0 com.airtel.tv
+adb shell pm disable-user --user 0 com.tataelxsi.icx
+adb shell pm disable-user --user 0 tv.airtel.xstream.tvapp
 adb shell pm disable-user --user 0 com.airtel.fti
 adb shell pm disable-user --user 0 com.uei.uas.airtel
 ```
@@ -123,7 +130,6 @@ adb shell pm disable-user --user 0 com.uei.uas.airtel
 ### 4.2 Telemetry and Tracking
 
 ```bash
-adb shell pm disable-user --user 0 com.tataelxsi.icx
 adb shell pm disable-user --user 0 com.technicolor.android.BootupTraceQR
 ```
 
@@ -498,19 +504,20 @@ Run: adb connect <REPLACE_WITH_YOUR_STB_IP>:5555
 Verify: adb devices shows "device" (not offline/unauthorized)
 Get device info: model, SDK, density, installed packages count
 
-## Step 2: Install CleanYourTV launcher
+## Step 2: Disable Airtel bloatware + launcher watchers FIRST (run each command separately)
+CRITICAL: Both com.airtel.tv and com.tataelxsi.icx contain PACKAGE_ADDED receivers that disable LAUNCHER/HOME activities of newly installed apps. Disable ALL of these BEFORE installing any launcher.
+adb shell pm disable-user --user 0 com.airtel.tv
+adb shell pm disable-user --user 0 com.tataelxsi.icx
+adb shell pm disable-user --user 0 tv.airtel.xstream.tvapp
+adb shell pm disable-user --user 0 com.airtel.fti
+adb shell pm disable-user --user 0 com.uei.uas.airtel
+
+## Step 3: Install CleanYourTV launcher
 Install the APK I have at: <REPLACE_WITH_PATH_TO_CLEANYOURTV_APK>
 Grant permissions: adb shell pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS
 Set as default home launcher.
 
-## Step 3: Disable Airtel bloatware (run each command separately)
-adb shell pm disable-user --user 0 tv.airtel.xstream.tvapp
-adb shell pm disable-user --user 0 com.airtel.tv
-adb shell pm disable-user --user 0 com.airtel.fti
-adb shell pm disable-user --user 0 com.uei.uas.airtel
-
 ## Step 4: Disable telemetry
-adb shell pm disable-user --user 0 com.tataelxsi.icx
 adb shell pm disable-user --user 0 com.technicolor.android.BootupTraceQR
 
 ## Step 5: Disable update services

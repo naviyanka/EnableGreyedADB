@@ -35,13 +35,20 @@ Unlike the Technicolor HSW4026ATL (which uses an unprotected content provider), 
 
 The broadcast is gated by a custom install-time permission: `com.skyworth.sysctl.permission.broadcast`. Running `am broadcast` from shell fails, **but** any APK that declares this permission in its manifest gets it granted automatically at install time. No special signatures or system-level access needed.
 
-### Airtel's Watchdog
+### After Connecting via ADB
 
-Airtel includes a watchdog package (`com.airtel.adbrecon`) that reverts ADB flags on startup. After connecting via ADB, disable it to make ADB survive reboots permanently:
+Once ADB is enabled and you've connected, disable Airtel's middleware and OTA updaters to prevent them from reverting your changes:
 
 ```bash
-adb shell pm disable-user --user 0 com.airtel.adbrecon
+adb shell pm disable-user --user 0 com.airtel.tv
+adb shell pm disable-user --user 0 com.tataelxsi.icx
+adb shell pm disable-user --user 0 com.airtel.fti
+adb shell pm disable-user --user 0 com.skw.ota.update
+adb shell pm disable-user --user 0 com.firmware.update
+adb shell pm disable-user --user 0 com.apps.updater
 ```
+
+> **Note:** `com.tataelxsi.icx` is a Tata Elxsi telemetry package that also acts as a launcher watcher — disable it before installing any third-party launcher. There is no `com.airtel.adbrecon` stock package on these boxes (earlier versions of this guide incorrectly referenced it).
 
 ---
 
@@ -93,12 +100,20 @@ $P   = "path\to\skyworth-hy0001"
 
 ## After ADB Is Enabled
 
-1. Disable Airtel's ADB watchdog for persistence:
-   ```bash
-   adb shell pm disable-user --user 0 com.airtel.adbrecon
-   ```
+1. Disable Airtel middleware and OTA updaters (see [After Connecting via ADB](#after-connecting-via-adb) above)
 
-2. Follow the [CleanYourTV Debloat Guide](../CLEANYOURTV_GUIDE.md) for full debloat (commands should work on Skyworth variant too — verify package names with `pm list packages` first).
+2. Follow the [CleanYourTV Debloat Guide](../CLEANYOURTV_GUIDE.md) for full debloat — verify package names with `pm list packages` first, as some Technicolor-specific packages won't exist on Skyworth.
+
+### Troubleshooting: Connection Refused (10061)
+
+If `adb connect` gives "connection refused" after running ADBTrigger:
+- Wait ~30 seconds after boot before opening ADBTrigger (the broadcast receiver registers dynamically on `BOOT_COMPLETED`)
+- Reboot the box after triggering so `init` reads the flag file and starts `adbd` on port 5555
+- Verify the broadcast permission exists on your firmware:
+  ```bash
+  dumpsys package com.skyworth.sysctl.provider | grep -A 5 "com.skyworth.sysctl.permission.broadcast"
+  ```
+- If your firmware patched the permission, and you have console access (uid 2000), you can bypass the RSA popup by injecting your ADB key directly — see [issue #3](https://github.com/naviyanka/EnableGreyedADB/issues/3) for details.
 
 ---
 
@@ -111,5 +126,5 @@ $P   = "path\to\skyworth-hy0001"
 | Attack surface | `content://com.technicolor.contentprovider` | `com.skyworth.sysctl.action.ENABLE_ADB` |
 | Why it works | Provider has no read/write permissions | Broadcast permission granted at install time |
 | Persistence | Content provider write survives reboot | Flag file + persist props survive reboot |
-| Watchdog | OTA updaters (disable 3 packages) | `com.airtel.adbrecon` (disable 1 package) |
+| Watchdog | OTA updaters (disable 3 packages) | OTA + Airtel middleware (disable 6 packages) |
 | Trigger | Accessibility Service writes + starts services | Single broadcast intent from any app |
