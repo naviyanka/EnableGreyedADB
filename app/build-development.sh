@@ -25,7 +25,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 javac --release 8 -d "$out/tests" "$source/PortProbe.java" "$root/app/tests/PortProbeTest.java"
 java -cp "$out/tests" com.debloat.adbaccess.PortProbeTest
 
-javac -source 8 -target 8 -bootclasspath "$platform" -d "$out/classes" \
+javac --release 8 -classpath "$platform" -d "$out/classes" \
   "$source/MainActivity.java" "$source/PortProbe.java"
 mapfile -d '' classes < <(find "$out/classes" -name '*.class' -print0)
 "$build_tools/d8" --lib "$platform" --min-api 21 --output "$out/dex" "${classes[@]}"
@@ -55,3 +55,4 @@ python3 "$root/app/tests/check_package.py" "$artifacts/AndroidManifest.xml" "$so
   java -version 2>&1
 } > "$artifacts/build-metadata.txt"
 (cd "$artifacts" && sha256sum EnableGreyedADB-development.apk > SHA256SUMS)
+cat "$artifacts/build-metadata.txt" "$artifacts/SHA256SUMS"
