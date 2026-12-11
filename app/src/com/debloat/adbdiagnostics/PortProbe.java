@@ -1,4 +1,4 @@
-package com.debloat.adbaccess;
+package com.debloat.adbdiagnostics;
 
 import java.io.IOException;
 import java.net.ConnectException;
@@ -46,7 +46,6 @@ final class PortProbe {
             try {
                 socket.close();
             } catch (IOException ignored) {
-                // Cancellation still suppresses the result if closure fails.
             }
         }
     }

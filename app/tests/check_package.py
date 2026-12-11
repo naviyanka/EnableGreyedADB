@@ -16,9 +16,9 @@ def android(name):
 
 
 manifest = ET.parse(sys.argv[1]).getroot()
-require(manifest.get("package") == "com.debloat.adbaccess", "Unexpected package")
-require(manifest.get(android("versionCode")) == "12", "Unexpected version code")
-require(manifest.get(android("versionName")) == "0.2.0-beta.1-dev", "Unexpected version name")
+require(manifest.get("package") == "com.debloat.adbdiagnostics", "Unexpected package")
+require(manifest.get(android("versionCode")) == "1", "Unexpected version code")
+require(manifest.get(android("versionName")) == "0.1.0-dev", "Unexpected version name")
 sdk = manifest.find("uses-sdk")
 require(sdk is not None, "Missing SDK information")
 require(sdk.get(android("minSdkVersion")) == "21", "Unexpected minimum SDK")
@@ -32,7 +32,7 @@ components = [e for e in app if e.tag in {"activity", "activity-alias", "provide
 require(len(components) == 1, "Exactly one component is expected")
 activity = components[0]
 require(activity.tag == "activity", "Unexpected component type")
-require(activity.get(android("name")) in {".MainActivity", "com.debloat.adbaccess.MainActivity"},
+require(activity.get(android("name")) in {".MainActivity", "com.debloat.adbdiagnostics.MainActivity"},
         "Unexpected activity")
 require(activity.get(android("exported")) == "true", "Launcher activity must be exported")
 actions = [e.get(android("name")) for e in activity.findall("intent-filter/action")]

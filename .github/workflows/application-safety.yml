@@ -1,4 +1,4 @@
-name: Android development candidate
+name: Diagnostic companion development candidate
 
 on:
   push:
@@ -24,11 +24,11 @@ jobs:
       - name: Install Android platform and build-tools
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0"'
       - name: Run probe tests and build and verify development APK
-        run: bash app/build-development.sh "$RUNNER_TEMP/enablegreyedadb-development"
+        run: bash app/build-development.sh "$RUNNER_TEMP/adbdiagnostics-development"
       - name: Upload development APK and verification evidence
         uses: actions/upload-artifact@v4
         with:
-          name: enablegreyedadb-development-${{ github.sha }}
-          path: ${{ runner.temp }}/enablegreyedadb-development/artifacts/
+          name: adbdiagnostics-development-${{ github.sha }}
+          path: ${{ runner.temp }}/adbdiagnostics-development/artifacts/
           if-no-files-found: error
           retention-days: 7
