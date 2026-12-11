@@ -1,0 +1,21 @@
+name: "Public research contribution"
+description: "Add evidence to already public research"
+title: "[Research] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. Share only selected, redacted observations. Omit full dumps, serial numbers, account identifiers, addresses, credentials, keys, and unpublished vulnerability details. See SECURITY.md for private reporting guidance."
+  - type: input
+    id: reference
+    attributes:
+      label: "Public source"
+      description: "Link to an already public issue, comment or report."
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: "Observation and attribution"
+      description: "Summarize the observed configuration, what the public evidence supports, and who should receive credit."
+    validations:
+      required: true

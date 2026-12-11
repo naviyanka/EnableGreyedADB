@@ -1,0 +1,42 @@
+name: "Device observation"
+description: "Share a result for a specific device and firmware"
+title: "[Device] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. Share only selected, redacted observations. Omit full dumps, serial numbers, account identifiers, addresses, credentials, keys, and unpublished vulnerability details. See SECURITY.md for private reporting guidance."
+  - type: input
+    id: model
+    attributes:
+      label: "Manufacturer and exact model"
+      description: "Use the model shown in Settings or on the device label."
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: "Android version and firmware"
+      description: "Enter unknown for any detail you cannot verify."
+    validations:
+      required: true
+  - type: input
+    id: variant
+    attributes:
+      label: "Operator and hardware variant"
+      description: "Say whether the hardware identity is observed, inferred or unknown."
+    validations:
+      required: false
+  - type: input
+    id: revision
+    attributes:
+      label: "Revision or artifact tested"
+      description: "Include a source commit, artifact name or checksum if known."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Observed result"
+      description: "Summarize what happened and whether anything changed after restart. A short redacted excerpt is enough."
+    validations:
+      required: true

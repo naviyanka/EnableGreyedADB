@@ -1,0 +1,14 @@
+name: "Feature request"
+description: "Suggest a documentation or project improvement"
+title: "[Request] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. Share only selected, redacted observations. Omit full dumps, serial numbers, account identifiers, addresses, credentials, keys, and unpublished vulnerability details. See SECURITY.md for private reporting guidance."
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "What would help?"
+      description: "Describe the problem, who encounters it, and a change that would help."
+    validations:
+      required: true

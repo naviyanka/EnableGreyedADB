@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "statuses": {
+    "historical_reproduction": "A community member reproduced earlier project research on the listed configuration.",
+    "community_discovery": "A community member reported an independent historical finding.",
+    "reported_failure": "A community member reported a failed attempt on one unit.",
+    "unsupported_configuration": "The reported configuration is outside the scope of this project’s documented results."
+  },
+  "devices": [
+    {
+      "id": "technicolor-hsw4026atl",
+      "model": "Technicolor HSW4026ATL",
+      "operator": "Airtel",
+      "android": "11",
+      "firmware": "5.0.2803-240304",
+      "hardware": "Exact model and firmware reported by the contributor.",
+      "status": "historical_reproduction",
+      "observation": "Historical reproduction on the exact reported firmware. The separate launcher restriction was also documented. The report does not identify the APK by checksum.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "naviyanka",
+          "role": "Original Technicolor research and project author",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/blob/54fe6cd0bc9cf68212f3a417375575015a69e184/EXPLOIT_METHODOLOGY.md"
+        },
+        {
+          "contributor": "G-Venkatakrishna",
+          "role": "Historical reproduction and firmware identification",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/2"
+        },
+        {
+          "contributor": "G-Venkatakrishna",
+          "role": "Independent launcher watcher discovery",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104"
+        }
+      ]
+    },
+    {
+      "id": "skyworth-hy0001-mstar",
+      "model": "Skyworth HY0001 (reported MStar)",
+      "operator": "Airtel",
+      "android": "10",
+      "firmware": null,
+      "hardware": "MStar identification reported by the contributor.",
+      "status": "community_discovery",
+      "observation": "The Technicolor app failed on this unit. The same contributor later reported a separate Skyworth finding and a result that survived reboot. The packaged companion APK has no independent validation in this record.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "Im-1ucky",
+          "role": "Original failed Technicolor-app test and reported MStar identification",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7437144902"
+        },
+        {
+          "contributor": "Im-1ucky",
+          "role": "Independent Skyworth discovery and reported result",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574"
+        }
+      ]
+    },
+    {
+      "id": "skyworth-hy0001-mediatek",
+      "model": "Skyworth HY0001 (inferred MediaTek)",
+      "operator": "Airtel",
+      "android": "10",
+      "firmware": null,
+      "hardware": "MediaTek inferred from package names in one report. Chipset not independently verified.",
+      "status": "reported_failure",
+      "observation": "One reporter observed a refused connection after trying ADBTrigger. Applies to the reported unit only.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "pankajsharmamp",
+          "role": "Single-unit failure report and package evidence",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/3"
+        }
+      ]
+    },
+    {
+      "id": "technicolor-uiw4078atl",
+      "model": "Technicolor UIW4078ATL",
+      "operator": "Airtel",
+      "android": "14",
+      "firmware": null,
+      "hardware": "Model reported by two participants. Firmware and chipset not established.",
+      "status": "unsupported_configuration",
+      "observation": "Reports describe installation or Settings restrictions. This configuration is outside the documented supported scope. The reports do not establish the policy mechanism or a firmware-wide result.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "TechMorgan",
+          "role": "Original model and installation restriction report",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/1"
+        },
+        {
+          "contributor": "bharathraj0643",
+          "role": "Additional observation on the same model",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7239225042"
+        }
+      ]
+    }
+  ]
+}
