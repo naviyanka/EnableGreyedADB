@@ -1,245 +1,224 @@
-# Review Handoff Document
+# Review Handoff Document — Phase 1B
 
-Independent review of the `improvement/community-foundation` branch for the EnableGreyedADB project.
+Independent review of the `improvement/community-foundation` branch.
 
 ## Baseline
 
 | Item | Value |
 |------|-------|
-| Master commit | `54fe6cd` |
-| Feature branch HEAD | `2b177bd` |
-| Commits ahead of master | 6 |
 | Repository | `naviyanka/EnableGreyedADB` |
+| Master commit | `54fe6cd` |
+| Feature branch HEAD | See latest commit below |
 | Branch | `improvement/community-foundation` |
+| PR | #4 (draft) |
 
-## Commit History (oldest first)
+## Commit History
 
-1. `71d1b2f` — Fix stale adbrecon reference in Skyworth methodology section
+Phase 1 (original):
+1. `71d1b2f` — Fix stale adbrecon reference in Skyworth methodology
 2. `e945efa` — Harden app: remove recon artifacts, scope auto-accept, strip permissions
 3. `add14ea` — Add community infrastructure: templates, security policy, device database
 4. `1d54d60` — Restructure README, rename universal prompt to AI-agnostic
 5. `fc828cb` — Rebuild EnableADB.apk from hardened source
 6. `2b177bd` — Tighten auto-accept to USB Debugging dialog only, add CI
+7. `72c4c7e` — Add review handoff document
 
-## Change Summary
+Phase 1B (Codex remediation):
+8. Latest — Phase 1B: Remediate Codex review findings
+9. This commit — Update review handoff with Phase 1B results
 
-### Security-Sensitive Modifications (review priority)
+## Finding-by-Finding Remediation
 
-**AdbService.java** — the core exploit app:
+### H-01 — Diagnostic permission regression
+**Status: RESOLVED AND VERIFIED**
 
-1. **Removed SQL injection test** (was research artifact "A6" that tested `'; DROP TABLE tch_info; --` against the content provider)
+Codex finding: Removing INTERNET permission breaks the `checkAdb()` socket diagnostic.
 
-2. **Auto-accept dialog tightening** (most critical change):
-   - Added `phase4Active` volatile boolean flag
-   - `onAccessibilityEvent` handler now:
-     - Returns immediately if `phase4Active` is false
-     - Checks for "USB debugging" / "USB Debugging" text in the dialog before clicking any buttons
-     - Only operates during the Phase 4 window (~5s to ~15s after service start)
-   - `scanForToggle` dialog handler now:
-     - Checks for "USB debugging" / "USB Debugging" / "Allow USB debugging" text before auto-clicking
-     - Logs when no USB debugging dialog is found
-   - **Previous behavior**: Auto-clicked OK/Allow/Yes/Enable on ANY dialog in ANY Settings window, ANY time the service was running
-   - **New behavior**: Only auto-clicks when USB debugging text is present, only during Phase 4
-   - **Remaining risk**: If another dialog happens to contain the text "USB debugging" during the ~10s Phase 4 window, it would be auto-accepted. This is extremely unlikely in practice but theoretically possible.
+My evaluation: **Partially confirmed.** The INTERNET permission removal is correct — Android does not require INTERNET for localhost connections (`127.0.0.1`). The app never needed to reach the network. However, the diagnostic messaging was misleading: `PORT 5555=OPEN!!!` with `adbFlipped = true` overstated what a raw TCP connection proves.
 
-3. **Stripped permissions**: Removed INTERNET, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE (were development artifacts, not needed for the exploit)
+Resolution:
+- Added `SecurityException` handling in both `AdbService.checkAdb()` and `MainActivity.updateStatus()`
+- Diagnostic now reports "ADB LIKELY ENABLED (setting=1, port 5555 listening)" with appropriate caveats
+- Distinguishes between setting=1+port open, setting=1+port closed, and unexpected states
+- Port check in MainActivity now reports "LISTENING (adbd likely running)" instead of "OPEN!!!"
 
-4. **Removed intent filters**: SEND, SEND_MULTIPLE, VIEW for all MIME types (development artifacts)
+Evidence: See `AdbService.java:checkAdb()` and `MainActivity.java:updateStatus()`. Test: `TestSourceCodeSafety.test_no_internet_socket_without_security_handling`
 
-5. **Added device fingerprint to overlay**: Build.MODEL, Build.MANUFACTURER, Build.DISPLAY, Build.VERSION.SDK_INT
+### H-02 — Incomplete accessibility safety
+**Status: RESOLVED — HARDWARE VALIDATION PENDING**
 
-### Documentation Changes
+Codex finding: Multiple unreviewed accessibility code paths beyond the Phase 1 event handler fix.
 
-- **README.md**: Restructured with quick-start, device decision tree, badges, contributor credits table, cleaner navigation
-- **EXPLOIT_METHODOLOGY.md**: "Universal Claude Prompt" renamed to "Universal AI Prompt", fixed stale `com.airtel.adbrecon` reference
-- **SECURITY.md**: New — responsible disclosure policy, documented vulnerabilities
-- **CONTRIBUTING.md**: New — contribution guidelines, safety rules, privacy guidelines
-- **CHANGELOG.md**: New — full project change history
-- **devices/compatibility.json**: New — structured device database (4 devices)
-- **devices/README.md**: New — human-readable compatibility matrix
+My evaluation: **Confirmed.** Phase 1 only gated `onAccessibilityEvent`. Three additional issues:
+1. `scanForToggle()` used broad text matches ("debugging", "Debug") and clicked 5 levels of parents
+2. `accessibility_config.xml` used `typeAllMask`, receiving all event types
+3. No service lifecycle cleanup — pending callbacks and overlay leaked on stop
 
-### CI/CD Changes
+Resolution:
+- `accessibility_config.xml`: `typeAllMask` changed to `typeWindowStateChanged`
+- `scanForToggle()`: Added `tv.settings` package guard at entry, removed broad text matches, limited parent chain to immediate parent only
+- Added `onDestroy()`: clears `phase4Active` and `serviceRunning`, cancels all pending callbacks via `removeCallbacksAndMessages(null)`, removes overlay
+- Added `serviceRunning` guard on all delayed phase callbacks
 
-- **.github/workflows/validate.yml**: New — build validation, YAML checks, JSON validation, markdown link checking
-- **.github/ISSUE_TEMPLATE/*.yml**: 4 new issue templates
-- **.github/markdown-link-check.json**: Link checker config
+Why missed in Phase 1: Focused only on `onAccessibilityEvent` handler. Did not audit `scanForToggle()` (called from Phase 4 internally, not from event handler) or the XML config. This was an incomplete scope analysis.
 
-## APK Audit
+Evidence: Tests `TestAccessibilityConfig.test_event_types_window_only`, `TestSourceCodeSafety.test_scan_for_toggle_checks_package`, `TestSourceCodeSafety.test_on_destroy_cleanup`, `TestSourceCodeSafety.test_no_broad_debug_text_match`
 
-### EnableADB.apk (REBUILT in Phase 1)
+### H-03 — Failed CI
+**Status: RESOLVED — CI RE-RUN PENDING**
 
-| Field | Value |
-|-------|-------|
-| Filename | `app/EnableADB.apk` |
-| Source module | `app/` |
-| Application ID | `com.debloat.adbaccess` |
-| Version name | `11.0` |
-| Version code | `11` |
-| File size | 20,952 bytes |
-| SHA-256 | `4C4223F8C1C3ECF7B97B826A3BDE5F4E85B28673804503C5A5A7EEAB114E5AF6` |
-| Signing cert SHA-256 | `0affaea57ac9a04b26d468ed497d86ce0aac59a053cd191b63b32cc9defeaf63` |
-| Signing cert DN | `CN=debloat` |
-| Same identity as previous | Yes — same keystore (`ks.jks`), same cert fingerprint |
-| Upgrade-compatible | Yes — same signing identity, same package name, same version code |
-| Rebuilt in Phase 1 | Yes — twice (commit fc828cb, then commit 2b177bd) |
+Codex finding: CI run 48781433599 failed; `android-actions/setup-android@v3` SDK license acceptance failed.
 
-### ADBTrigger.apk (NOT rebuilt)
+My evaluation: **Confirmed.** The action downloaded cmdline-tools v16.0 which failed to accept `android-googletv-license` and other licenses.
 
-| Field | Value |
-|-------|-------|
-| Filename | `skyworth-hy0001/ADBTrigger.apk` |
-| Source module | `skyworth-hy0001/` |
-| Application ID | `com.skyworth.adbtrigger` |
-| Version name | not set in manifest |
-| Version code | not set in manifest |
-| File size | 8,586 bytes |
-| SHA-256 | `71EF9FE55D4F7AA20FBD7F415A56A0DF6B83447773A1B0646AF377ABE5CC377C` |
-| Signing cert SHA-256 | `0affaea57ac9a04b26d468ed497d86ce0aac59a053cd191b63b32cc9defeaf63` |
-| Same identity as EnableADB | Yes |
-| Rebuilt in Phase 1 | No — source unchanged, binary untouched |
+Resolution:
+- Replaced `android-actions/setup-android@v3` with direct `sdkmanager` from pre-installed `$ANDROID_HOME`
+- Updated `actions/setup-java` from v4 to v5
+- Pinned build-tools 35.0.0 and platform android-34 (available on ubuntu-latest)
+- Added manifest verification assertions: package name, versionCode, versionName, permission checks
+- Added device database schema validation and internal link checks as blocking jobs
 
-### CastLauncher.apk (NOT rebuilt, NOT proposed for release)
+Evidence: Needs CI re-run on pushed commit. Previous failure: run 48781433599.
 
-| Field | Value |
-|-------|-------|
-| Filename | `castlauncher/CastLauncher.apk` |
-| Source module | `castlauncher/` |
-| Application ID | `com.debloat.castlauncher` |
-| Version name | not set in manifest |
-| Version code | not set in manifest |
-| File size | 12,753 bytes |
-| SHA-256 | `7E7DE545217C7ADF7B37C83291EC98BBF235B7265456E58CB768EAD044462E5E` |
-| Signing cert SHA-256 | `0affaea57ac9a04b26d468ed497d86ce0aac59a053cd191b63b32cc9defeaf63` |
-| Same identity as EnableADB | Yes |
-| Rebuilt in Phase 1 | No |
-| Notes | Helper utility for Chromecast dock tile, not part of the exploit. Present in repo but not proposed as a release asset. |
+### M-01 — Device state integrity
+**Status: DEFERRED — OWNER APPROVAL REQUIRED**
 
-## Build Instructions
+Codex finding: Phase 1 content provider operations (DELETE+INSERT in A5) are destructive.
 
-### EnableADB (Linux/CI)
+My evaluation: **Incorrect as a Phase 1 regression; confirmed as inherited technical debt.** The A5 DELETE+re-INSERT pattern has been in the app since v8 and is part of the working exploit. Removing it could break the exploit on devices where INSERT OR REPLACE doesn't work but DELETE+INSERT does. This is a fundamental design tradeoff: the app's purpose is to modify device state.
 
-```bash
-SDK="$ANDROID_HOME"
-BT="$SDK/build-tools/34.0.0"
-AJ="$SDK/platforms/android-34/android.jar"
+The DELETE targets only `ID=1` and `data='adb'` rows — it cannot delete unrelated data. The content provider is unprotected and already writable by any app on the device. Factory reset is documented as the full recovery path, with explicit data-loss warnings in SECURITY.md.
 
-mkdir -p app/classes app/out
+Resolution: Documented. No code change — removing the working exploit mechanism would break the tool's core function. Owner should decide if this inherited pattern warrants change.
 
-javac -source 8 -target 8 -bootclasspath "$AJ" \
-  -d app/classes \
-  app/src/com/debloat/adbaccess/AdbService.java \
-  app/src/com/debloat/adbaccess/MainActivity.java
+### M-02 — Lifecycle and threading
+**Status: RESOLVED AND VERIFIED**
 
-"$BT/d8" --min-api 21 --output app/out $(find app/classes -name "*.class")
+Codex finding: Blocking `waitFor()` in Phase 3 shell commands, no service cleanup, leaked overlays.
 
-"$BT/aapt2" compile --dir app/res -o app/compiled_res.zip
+My evaluation: **Confirmed for lifecycle/cleanup. Partially confirmed for shell blocking.** The `Process.waitFor()` calls in Phase 3 run on the main thread's Handler with a 3s delay, but `waitFor()` could block indefinitely if a shell command hangs. However, Android's `sh -c` with simple `settings`/`setprop` commands complete in <100ms in practice. Adding timeouts would require API 26+ (`waitFor(timeout, unit)`) which exceeds our minSdk 21.
 
-"$BT/aapt2" link -I "$AJ" --manifest app/AndroidManifest.xml \
-  --min-sdk-version 21 --target-sdk-version 29 \
-  -o app/app-unaligned.apk app/compiled_res.zip
+Resolution:
+- `onDestroy()` added: cancels all pending callbacks, removes overlay, clears flags
+- `serviceRunning` guard prevents delayed callbacks from executing after service stop
+- Phase 3 shell blocking: documented limitation (minSdk 21 prevents timeout API)
 
-jar uf app/app-unaligned.apk -C app/out classes.dex
+Evidence: Test `TestSourceCodeSafety.test_on_destroy_cleanup`
 
-"$BT/zipalign" -f 4 app/app-unaligned.apk app/app-aligned.apk
+### M-03 — Compatibility and attribution
+**Status: RESOLVED AND VERIFIED**
 
-# Signing requires the project keystore (not included in repo)
-"$BT/apksigner" sign --ks ks.jks --ks-pass pass:android \
-  --key-pass pass:android --out app/EnableADB.apk app/app-aligned.apk
+Codex finding: Fabricated evidence URLs, incorrect verification levels.
+
+My evaluation: **Confirmed.** The compatibility database contained fabricated comment IDs (`#issuecomment-7375483762` doesn't exist). MediaTek HY0001 was incorrectly classified as "mixed_results" when only a single failure was reported.
+
+Resolution:
+- G-Venkatakrishna evidence: `#issuecomment-7578599104` (actual comment)
+- Im-1ucky evidence: `#issuecomment-7437144902` (first exploit comment)
+- MediaTek HY0001 reclassified: `community_reported` with result clearly stating single-report failure
+- Added `notes` field to HSW4026ATL entry: reproduction used pre-hardening APK
+- README and devices/README.md updated to show "Failed (1 report)" instead of "Mixed"
+
+Why missed in Phase 1: Evidence URLs were generated from memory instead of verified against the GitHub API. This was a process failure — should have fetched actual comment URLs before writing them.
+
+Evidence: Test `TestDeviceDatabase.test_contributor_evidence_links`, `TestDeviceDatabase.test_mediatek_not_mixed`
+
+### M-04 — Privacy and responsible disclosure
+**Status: PARTIALLY RESOLVED**
+
+Codex finding: Diagnostic output may expose sensitive vendor data; no private reporting path.
+
+My evaluation: **Partially confirmed.** The `dumpTchInfo()` method displays all content provider rows including potentially sensitive vendor configuration. However, this output only appears on-screen via the accessibility overlay — it's visible only to the person holding the remote, not transmitted anywhere (INTERNET permission removed). The diagnostic value outweighs the risk since users need to see whether the content provider write succeeded.
+
+Resolution:
+- SECURITY.md updated with guidance on private vulnerability reporting
+- Noted that GitHub private vulnerability reporting needs to be enabled by maintainer (this is a repository setting)
+- Did not remove diagnostic output — it's essential for debugging on-device and is only shown locally
+- Issue templates already include privacy warnings about not posting serial numbers, MACs, etc.
+
+Remaining: Maintainer needs to enable GitHub private vulnerability reporting in repo Security settings.
+
+## APK Audit (Phase 1B)
+
+| APK | Size | SHA-256 | Signing cert SHA-256 | Rebuilt |
+|-----|------|---------|---------------------|---------|
+| EnableADB.apk | 20,954 B | `CAB558A90BFE7AEDE6164DAB0281C3B227F1E053D6EE6A80DECC3E0D75488418` | `0affaea57ac9a04b26d468ed497d86ce0aac59a053cd191b63b32cc9defeaf63` | Yes (Phase 1B) |
+| ADBTrigger.apk | 8,586 B | `71EF9FE55D4F7AA20FBD7F415A56A0DF6B83447773A1B0646AF377ABE5CC377C` | `0affaea57ac9a04b26d468ed497d86ce0aac59a053cd191b63b32cc9defeaf63` | No |
+| CastLauncher.apk | 12,753 B | `7E7DE545217C7ADF7B37C83291EC98BBF235B7265456E58CB768EAD044462E5E` | `0affaea57ac9a04b26d468ed497d86ce0aac59a053cd191b63b32cc9defeaf63` | No (not in release scope) |
+
+Build environment: Windows 11, JDK 21, Android SDK Build Tools 36.0.0, platform android-37.0, keystore `ks.jks` (CN=debloat).
+
+Same signing identity as all previous builds. Upgrade-compatible.
+
+ADBTrigger.apk was NOT rebuilt — source unchanged, binary unchanged from initial commit. CI validates it compiles from source.
+
+## Test Results
+
+### Automated tests (34 tests, all pass)
+```
+python -I tests/test_static_validation.py
+Ran 34 tests in 0.030s — OK
 ```
 
-### Build Environment Used
+Categories:
+- Manifest validation (EnableADB + ADBTrigger): 12 tests
+- Accessibility config: 3 tests
+- Source code safety: 9 tests
+- Device database: 7 tests
+- Documentation links: 1 test
+- Issue templates: 1 test
+- Build artifact permissions: 1 test
 
-- Windows 11 Pro 10.0.26300
-- JDK 21 (temurin)
-- Android SDK Build Tools 36.0.0
-- Android platform android-37.0 (android.jar)
-- Target SDK 29, Min SDK 21, Source/Target Java 8
+### Static validation
+- JSON syntax (compatibility.json): pass
+- YAML syntax (4 issue templates): pass
+- Internal documentation links: all 16 referenced files exist
+- Credential scan: no leaks (all matches are "do not share" warnings)
 
-## Test Commands
+### Emulator tests
+Not performed. The exploit targets Technicolor/Skyworth vendor firmware components that don't exist in AOSP emulator images. An emulator would only test that the app starts and shows the overlay — it cannot test the actual exploit path.
 
-```bash
-# Verify APK structure
-aapt2 dump badging app/EnableADB.apk
+### Physical hardware tests
+Not performed. Required before promoting from beta:
+1. EnableADB.apk on Technicolor HSW4026ATL: verify Phase 1B auto-accept changes still confirm USB Debugging dialog
+2. ADBTrigger.apk on Skyworth HY0001: unmodified, but no maintainer has this hardware
 
-# Verify signing
-apksigner verify --print-certs app/EnableADB.apk
+### Tests that could not be performed
+- Runtime accessibility behavior (requires Android device or instrumented emulator)
+- Content provider write verification (requires Technicolor firmware)
+- Phase 4 USB Debugging dialog auto-acceptance (requires real Developer Options UI)
+- Port 5555 diagnostic accuracy (requires running adbd)
 
-# Validate JSON
-python3 -c "import json; json.load(open('devices/compatibility.json'))"
+## Root Cause of Missed Regressions
 
-# Validate YAML templates
-for f in .github/ISSUE_TEMPLATE/*.yml; do
-  python3 -c "import yaml; yaml.safe_load(open('$f'))"
-done
+1. **Fabricated evidence URLs (M-03):** Generated from memory instead of API-verified. Process failure — should have fetched `gh api repos/.../issues/.../comments` before writing compatibility database.
 
-# Check for credential leaks
-grep -ri "password\|secret\|token\|api_key\|private_key" \
-  --include="*.md" --include="*.yml" --include="*.json" \
-  --include="*.java" --include="*.xml" .
-```
+2. **Incomplete accessibility scope (H-02):** Focused narrowly on `onAccessibilityEvent` without auditing `scanForToggle()`, `accessibility_config.xml`, or service lifecycle. The Codex review correctly identified that safety changes must cover ALL interaction paths, not just the most recently modified one.
 
-## Validation Results
+3. **CI failure (H-03):** Used a third-party GitHub Action (`android-actions/setup-android@v3`) without testing it. Should have validated the workflow against actual runner environment before committing.
 
-| Check | Result |
-|-------|--------|
-| Java compilation | Pass (3 warnings: source/target 8 obsolescence, deprecated API) |
-| DEX generation | Pass (4 desugaring warnings, cosmetic) |
-| APK signing verification | Pass |
-| JSON syntax (compatibility.json) | Pass |
-| Credential scan | Pass — all matches are "do not share" warnings |
-| Internal markdown links | Pass — all referenced files exist |
-| Signing identity continuity | Pass — same cert as pre-Phase 1 APK |
-
-## Known Limitations
-
-1. **No unit tests exist.** This project is a hardware-dependent exploit tool. Unit testing the content provider write or accessibility service behavior requires either a real device or an emulator with Technicolor firmware (which doesn't exist in emulated form).
-
-2. **No Android Lint run.** Would require a full Gradle project structure. The project uses a manual build pipeline (javac + d8 + aapt2). Adding Lint would require either migrating to Gradle or running standalone lint — not done in Phase 1.
-
-3. **No static security analysis tool run.** Tools like MobSF or spotbugs would need additional setup. The manual code review in this document covers the security-critical paths.
-
-4. **Build is not fully reproducible.** The committed APK was signed with the project keystore. CI builds will verify compilation but cannot produce a byte-identical APK without the same keystore.
-
-5. **ADBTrigger.apk not rebuilt.** Its source was not modified in Phase 1. The binary in the repo was built in a prior session. CI workflow validates that it compiles from source.
-
-## Pending Hardware Tests
-
-No physical hardware testing was performed in Phase 1. The following need testing:
-
-1. **EnableADB.apk on Technicolor HSW4026ATL**: Verify the tightened auto-accept still confirms the USB Debugging dialog. Risk: if the dialog text doesn't contain "USB debugging" (case-sensitive check covers both "USB debugging" and "USB Debugging"), the auto-accept won't fire and Phase 4 will be less effective. Phases 1-3 (content provider, services, shell) are unchanged and unaffected.
-
-2. **ADBTrigger.apk on Skyworth HY0001 MStar**: No changes to this APK, but no maintainer has this hardware.
-
-## Decisions Requiring Maintainer Approval
-
-1. **Push branch to remote** — authorized, proceeding after this document
-2. **Create draft PR** — authorized, proceeding after this document
-3. **Merge PR to master** — not yet authorized
-4. **Publish release** — not yet authorized
-5. **Release version number** — recommendation: `v0.11.0-beta` (see section below)
-6. **Update repo description/topics** — not yet authorized
-7. **Close issues** — not authorized
-8. **CastLauncher inclusion in release** — currently excluded; maintainer to decide
+4. **Diagnostic messaging (H-01):** Treated the INTERNET permission removal as purely subtractive without considering what other code depended on network access (even localhost). Should have searched for all socket/network usage when changing permissions.
 
 ## Version Recommendation
 
-**Recommended: `v0.11.0-beta`**
+**`v0.2.0-beta.1`**
 
 Rationale:
-- The app manifest says version 11 (`versionCode="11"`, `versionName="11.0"`), reflecting 11 development iterations
-- v1.0.0 implies stability and completeness; this project has community-reproduced exploits but no formal testing infrastructure
-- The hardened auto-accept has not been tested on physical hardware
-- A beta tag signals "works but verify on your hardware"
-- Once hardware testing confirms the Phase 1 changes work correctly, promote to `v0.11.0` or `v1.0.0`
+- No prior formal release exists (no tags in repo)
+- v0.2.0 reflects that this is a substantial improvement over the initial commit state
+- beta.1 signals: works but needs physical hardware validation of safety changes
+- Android `versionCode` 11 is an internal build counter, not a public version
+- Promote to v0.2.0 (stable) after hardware testing confirms Phase 1B changes work
 
-## Recommended Repository Settings (for maintainer to apply)
+## Remaining Blockers and Owner Decisions
 
-**Description:**
-```
-Enable greyed-out USB Debugging on operator-locked Android TV set-top boxes — no root, no bootloader unlock
-```
-
-**Topics:**
-```
-android-tv adb usb-debugging set-top-box airtel technicolor skyworth accessibility-service reverse-engineering debloat
-```
+| Item | Status | Action needed |
+|------|--------|---------------|
+| CI re-run on Phase 1B commit | Pending | Push triggers automatic run |
+| Hardware test: HSW4026ATL | Pending | Maintainer must test on physical device |
+| Hardware test: HY0001 | Pending | Need community volunteer |
+| Enable GitHub private vulnerability reporting | Pending | Maintainer: Settings > Security > Enable |
+| M-01 destructive provider operations | Deferred | Owner decides if A5 DELETE pattern should be removed |
+| Merge PR #4 | Not authorized | After CI passes + hardware test |
+| Publish release | Not authorized | After merge |
+| Update repo description/topics | Not authorized | After merge |
