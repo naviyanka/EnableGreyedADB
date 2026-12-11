@@ -4,7 +4,7 @@ The repository documents historical Android TV research. The artifacts can chang
 
 ## Report a vulnerability privately
 
-A private intake channel for this repository has not been verified. If GitHub displays **Report a vulnerability** on the repository’s [Security Advisories page](https://github.com/naviyanka/EnableGreyedADB/security/advisories), use that private form for a project vulnerability. If the button is unavailable, hold the technical details until the maintainer publishes a verified private route. The maintainer can enable and verify [GitHub private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
+Use **Report a vulnerability** on the [Security Advisories page](https://github.com/naviyanka/EnableGreyedADB/security/advisories) to open GitHub’s private reporting form for a project vulnerability. Sign in to GitHub to submit it. If you cannot access the form, hold sensitive details until you have a verified private route.
 
 For an unpublished firmware issue, use the manufacturer’s established security contact or vulnerability disclosure program and coordinate before publishing. Keep unpublished vulnerabilities, reproduction details, and sensitive artifacts out of public issues, discussions, and pull requests.
 
