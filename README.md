@@ -9,7 +9,7 @@ EnableGreyedADB began as [@naviyanka’s](https://github.com/naviyanka/EnableGre
 - **Technicolor HSW4026ATL, Android 11, firmware `5.0.2803-240304`** — historical community reproduction and a separate launcher restriction finding.
 - **Skyworth HY0001, reported MStar variant, Android 10** — independent community discovery on one reported unit. Firmware unknown.
 - **Skyworth HY0001, inferred MediaTek variant, Android 10** — one reported failure. Firmware unknown.
-- **Technicolor UIW4078ATL, Android 14** — reported installation and Settings restrictions. Outside the documented scope.
+- **Technicolor (Vantiva) UIW4078ATL, Android 14, firmware `14.48.048-261126`** — community-confirmed ADB enable via broadcast on Amlogic hardware. Same Technicolor content provider stack as HSW4026ATL.
 
 ## Read the research
 
@@ -24,7 +24,7 @@ The archived tools and guides describe changes that can persist after reboot, al
 
 Share device observations through the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). Include the model, firmware if known, the revision or artifact you tested, and a short description of what happened. Failed and incomplete observations are welcome. See [contributing](.github/CONTRIBUTING.md) for public report guidance and the [security policy](SECURITY.md) for unpublished vulnerabilities.
 
-Thanks to [@G-Venkatakrishna](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104) for reproducing the Technicolor work and documenting the second launcher watcher, [@Im-1ucky](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574) for the independent Skyworth discovery, [@pankajsharmamp](https://github.com/naviyanka/EnableGreyedADB/issues/3) for the HY0001 failure report, and [@TechMorgan and @bharathraj0643](https://github.com/naviyanka/EnableGreyedADB/issues/1) for UIW4078ATL observations. The launcher notes build on [CleanYourTV](https://github.com/Gathin23/cleanyourtv).
+Thanks to [@G-Venkatakrishna](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104) for reproducing the Technicolor work and documenting the second launcher watcher, [@Im-1ucky](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574) for the independent Skyworth discovery, [@pankajsharmamp](https://github.com/naviyanka/EnableGreyedADB/issues/3) for the HY0001 failure report, [@TechMorgan and @bharathraj0643](https://github.com/naviyanka/EnableGreyedADB/issues/1) for UIW4078ATL observations, and [@ArchaicScorer](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7953831547) for confirming the UIW4078ATL exploit and documenting the full component inventory. The launcher notes build on [CleanYourTV](https://github.com/Gathin23/cleanyourtv).
 
 If the research helped you, consider starring the repository so you can find it again.
 

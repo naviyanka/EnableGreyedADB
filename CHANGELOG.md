@@ -1,5 +1,13 @@
 # Changelog
 
+## UIW4078ATL community findings (December 2026)
+
+- Firmware `14.48.048-261126` identified via OTA image from otachecker.com (reported by @bharathraj0643).
+- OTA firmware extraction confirmed Android 14 on Amlogic SoC with the same Technicolor/Vantiva content provider stack as HSW4026ATL: `com.technicolor.contentprovider`, `com.technicolor.android.cas.provider`, `com.technicolor.enableServices`, and unprotected `com.oem.provider`.
+- @ArchaicScorer confirmed a working ADB enable method via broadcast to `com.technicolor.enableServices` — no APK sideloading required, persists across reboots.
+- @ArchaicScorer documented the full exported components inventory including `com.technicolor.enableUpdates` hosting the unprotected content provider backed by `/mnt/vendor/rsv/info.enable`.
+- Device database and documentation updated to reflect community-confirmed status.
+
 ## Community documentation
 
 - Added a device evidence database and a human-readable compatibility table.

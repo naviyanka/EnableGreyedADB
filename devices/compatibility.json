@@ -78,13 +78,13 @@
     },
     {
       "id": "technicolor-uiw4078atl",
-      "model": "Technicolor UIW4078ATL",
+      "model": "Technicolor (Vantiva) UIW4078ATL",
       "operator": "Airtel",
       "android": "14",
-      "firmware": null,
-      "hardware": "Model reported by two participants. Firmware and chipset not established.",
-      "status": "unsupported_configuration",
-      "observation": "Reports describe installation or Settings restrictions. This configuration is outside the documented supported scope. The reports do not establish the policy mechanism or a firmware-wide result.",
+      "firmware": "14.48.048-261126",
+      "hardware": "Amlogic SoC. Firmware confirmed via OTA analysis. Vantiva is the rebranded Technicolor.",
+      "status": "community_discovery",
+      "observation": "Community-confirmed ADB enable via broadcast to com.technicolor.enableServices. Same Technicolor content provider stack as HSW4026ATL. OTA firmware analysis independently confirmed the provider infrastructure on Android 14. No APK sideloading required.",
       "current_revision_validation": "not_validated",
       "evidence": [
         {
@@ -94,8 +94,18 @@
         },
         {
           "contributor": "bharathraj0643",
-          "role": "Additional observation on the same model",
-          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7239225042"
+          "role": "OTA update checker link and additional observation",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7921103250"
+        },
+        {
+          "contributor": "naviyanka",
+          "role": "OTA firmware extraction and partition analysis confirming Technicolor provider stack",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7923573913"
+        },
+        {
+          "contributor": "ArchaicScorer",
+          "role": "Confirmed working ADB enable method and full exported components inventory",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7953831547"
         }
       ]
     }
