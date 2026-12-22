@@ -7,7 +7,7 @@ These records describe historical findings and individual reports. Each result a
 | Technicolor HSW4026ATL | 11 | 5.0.2803-240304 | Historical reproduction |
 | Skyworth HY0001 (reported MStar) | 10 | Unknown | Community discovery |
 | Skyworth HY0001 (inferred MediaTek) | 10 | Unknown | Reported failure |
-| Technicolor UIW4078ATL | 14 | Unknown | Unsupported configuration |
+| Technicolor (Vantiva) UIW4078ATL | 14 | 14.48.048-261126 | Community discovery |
 
 ## Technicolor HSW4026ATL
 
@@ -30,11 +30,13 @@ One reporter observed a refused connection after trying ADBTrigger. Applies to t
 
 - [@pankajsharmamp — Single-unit failure report and package evidence](https://github.com/naviyanka/EnableGreyedADB/issues/3)
 
-## Technicolor UIW4078ATL
+## Technicolor (Vantiva) UIW4078ATL
 
-Reports describe installation or Settings restrictions. This configuration is outside the documented supported scope. The reports do not establish the policy mechanism or a firmware-wide result. Model reported by two participants. Firmware and chipset not established.
+Community-confirmed ADB enable on Android 14 Amlogic hardware via broadcast to `com.technicolor.enableServices`. OTA firmware analysis independently confirmed the same Technicolor content provider infrastructure as the HSW4026ATL (`com.technicolor.contentprovider`, `com.technicolor.android.cas.provider`, unprotected `com.oem.provider`). The method requires no APK sideloading. Firmware `14.48.048-261126` confirmed via OTA image extraction. Vantiva is the rebranded Technicolor.
 
 - [@TechMorgan — Original model and installation restriction report](https://github.com/naviyanka/EnableGreyedADB/issues/1)
-- [@bharathraj0643 — Additional observation on the same model](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7239225042)
+- [@bharathraj0643 — OTA update checker link and additional observation](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7921103250)
+- [@naviyanka — OTA firmware extraction and partition analysis confirming Technicolor provider stack](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7923573913)
+- [@ArchaicScorer — Confirmed working ADB enable method and full exported components inventory](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7953831547)
 
 The [JSON database](compatibility.json) records the structured data. Update both files when the evidence changes. CI checks the table against JSON. Submit new observations using the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). A failed or incomplete observation is useful when it includes the exact model and any known firmware or artifact revision.
