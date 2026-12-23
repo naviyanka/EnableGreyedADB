@@ -108,6 +108,24 @@
           "url": "https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7953831547"
         }
       ]
+    },
+    {
+      "id": "technicolor-uiw4078atl-1446",
+      "model": "Technicolor (Vantiva) UIW4078ATL",
+      "operator": "Airtel",
+      "android": "14",
+      "firmware": "14.46.046-251113",
+      "hardware": "Amlogic S905Y5, 32-bit userspace. Older build than 14.48.048-261126.",
+      "status": "community_discovery",
+      "observation": "Community-confirmed ADB enable from Termux on the box with no root and no sideloaded APK. On this older build the bare DEVELOPER_ENABLE broadcast alone did not take; an ordered sequence (start EnableService, open DevelopmentActivity, then broadcast) was required. Reboot-persistent on the reported unit. Same Technicolor enableServices and content provider stack as 14.48.048-261126.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "rickjoeantony",
+          "role": "Confirmed ADB enable from Termux via ordered broadcast sequence on build 14.46.046-251113",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/15"
+        }
+      ]
     }
   ]
 }

@@ -6,7 +6,9 @@
 - OTA firmware extraction confirmed Android 14 on Amlogic SoC with the same Technicolor/Vantiva content provider stack as HSW4026ATL: `com.technicolor.contentprovider`, `com.technicolor.android.cas.provider`, `com.technicolor.enableServices`, and unprotected `com.oem.provider`.
 - @ArchaicScorer confirmed a working ADB enable method via broadcast to `com.technicolor.enableServices` — no APK sideloading required, persists across reboots.
 - @ArchaicScorer documented the full exported components inventory including `com.technicolor.enableUpdates` hosting the unprotected content provider backed by `/mnt/vendor/rsv/info.enable`.
-- Device database and documentation updated to reflect community-confirmed status.
+- @rickjoeantony confirmed the method from Termux on the box (no root, no sideload) on the older build `14.46.046-251113`, where the bare broadcast alone did not take and an ordered sequence (start `EnableService`, open `DevelopmentActivity`, then broadcast) was required. Reproducer gist: https://gist.github.com/rickjoeantony/1f7a1499d38074776dd0fc9bb664140d
+- Added [`uiw4078atl/`](uiw4078atl/) with the step-by-step Termux broadcast method for both builds (bare broadcast for `14.48.048-261126`, ordered sequence for `14.46.046-251113`), connection and post-ADB debloat steps.
+- Device database and documentation updated to reflect community-confirmed status on both UIW4078ATL builds.
 
 ## Community documentation
 

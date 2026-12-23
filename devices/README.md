@@ -8,6 +8,7 @@ These records describe historical findings and individual reports. Each result a
 | Skyworth HY0001 (reported MStar) | 10 | Unknown | Community discovery |
 | Skyworth HY0001 (inferred MediaTek) | 10 | Unknown | Reported failure |
 | Technicolor (Vantiva) UIW4078ATL | 14 | 14.48.048-261126 | Community discovery |
+| Technicolor (Vantiva) UIW4078ATL | 14 | 14.46.046-251113 | Community discovery |
 
 ## Technicolor HSW4026ATL
 
@@ -38,5 +39,11 @@ Community-confirmed ADB enable on Android 14 Amlogic hardware via broadcast to `
 - [@bharathraj0643 — OTA update checker link and additional observation](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7921103250)
 - [@naviyanka — OTA firmware extraction and partition analysis confirming Technicolor provider stack](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7923573913)
 - [@ArchaicScorer — Confirmed working ADB enable method and full exported components inventory](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7953831547)
+
+## Technicolor (Vantiva) UIW4078ATL (build 14.46.046-251113)
+
+Community-confirmed ADB enable from Termux on the box with no root and no sideloaded APK, on an older build than the 14.48.048-261126 report. On this build the bare `oem.intent.action.DEVELOPER_ENABLE` broadcast alone did not take; an ordered sequence — start `com.technicolor.enableServices/.EnableService`, open the exported `DevelopmentActivity`, then send the broadcast — was required. Reboot-persistent on the reported unit. Same Technicolor `enableServices` and content provider stack as 14.48.048-261126. Amlogic S905Y5, 32-bit userspace. The step-by-step method is in the [UIW4078ATL guide](../uiw4078atl/).
+
+- [@rickjoeantony — Confirmed ADB enable from Termux via ordered broadcast sequence on build 14.46.046-251113](https://github.com/naviyanka/EnableGreyedADB/issues/15)
 
 The [JSON database](compatibility.json) records the structured data. Update both files when the evidence changes. CI checks the table against JSON. Submit new observations using the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). A failed or incomplete observation is useful when it includes the exact model and any known firmware or artifact revision.
