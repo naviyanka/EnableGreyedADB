@@ -1,0 +1,131 @@
+# Technicolor (Vantiva) UIW4078ATL (Airtel Xstream IPTV, Android 14) — ADB Enable
+
+**Confirmed by [@ArchaicScorer](https://github.com/ArchaicScorer)** on build `14.48.048-261126` — [components inventory and method](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7941859816)
+**Confirmed by [@rickjoeantony](https://github.com/rickjoeantony)** on the older build `14.46.046-251113` — [device report](https://github.com/naviyanka/EnableGreyedADB/issues/15)
+
+Enables ADB (and network ADB on port 5555) on the Vantiva UIW4078ATL Airtel Xstream IPTV box with **no root, no bootloader unlock, and no sideloaded APK**. The trigger is a single `am broadcast` run from an on-device terminal (Play Store Termux), using the box's own shell (`uid 2000` after you accept the on-TV prompt).
+
+---
+
+This guide records community reports on two firmware builds of one model. See the [device observations](../devices/) for the structured evidence and validation limits. Work only on a box you own or are authorised to test — the CPE is the operator's property.
+
+## Device info
+
+| Field | Value |
+|-------|-------|
+| Model | Technicolor (Vantiva) UIW4078ATL (`XstreamIPTV1_VT`) |
+| Operator | Airtel Xstream (India), IPTV / OTT box |
+| Android | 14 (SDK 34) |
+| SoC | Amlogic (S905Y5 on the 14.46 report), 32-bit userspace |
+| Builds reported | `14.48.048-261126`, `14.46.046-251113` |
+
+---
+
+## How it works
+
+Unlike the HSW4026ATL (where an Accessibility Service writes the content provider directly), on the UIW4078ATL the ADB flag is driven by a system-UID service that listens for an OEM broadcast:
+
+1. **`com.technicolor.enableServices`** (`android.uid.system`, holds `WRITE_SECURE_SETTINGS`) runs `EnableService`. On start it registers a dynamic `BroadcastReceiver` and, in `refreshDbRecord()`, calls `Settings.Global.putInt("adb_enabled", …)`.
+2. The receiver listens for **`oem.intent.action.DEVELOPER_ENABLE`** (with `--ez toggle_value true`).
+3. The flag is backed by **`com.technicolor.enableUpdates` → `EnableContentProvider`** at `content://com.technicolor.contentprovider/info/adb`, exported with **no permission**, stored in `/mnt/vendor/rsv/info.enable` (chmod 777 in `vendor/etc/init/init.tch.rc`).
+4. `com.android.tv.settings/.system.development.DevelopmentActivity` is **exported with no permission**; opening it runs the ADB sync on this build because `ro.sys.enable.adb_via_settings=false`.
+
+This is the same Technicolor provider stack as the HSW4026ATL, confirmed present on Android 14 Amlogic hardware. Full exported-components inventory: [@ArchaicScorer's writeup](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7941859816).
+
+---
+
+## Prerequisites
+
+- **Termux** installed from the Play Store (open it via **Settings > Apps > See all apps > Google Play Store > Open**, then search for Termux).
+- A way to bring Termux to the foreground on a locked/suspended box — e.g. a screenshot's **Share** target, or a launch shortcut in [TV Quick Actions](https://play.google.com/store/apps/details?id=dev.vodik7.tvquickactions.free). See [issue #1](https://github.com/naviyanka/EnableGreyedADB/issues/1) for what has worked for others.
+
+---
+
+## Method A — bare broadcast (confirmed on `14.48.048-261126`)
+
+Run in Termux on the box:
+
+```sh
+am broadcast -W -a oem.intent.action.DEVELOPER_ENABLE \
+  -p com.technicolor.enableServices --ez toggle_value true
+
+getprop init.svc.adbd          # -> running
+getprop service.adb.tcp.port   # -> 5555
+```
+
+One-time. Persists across reboots on the reported unit. It does **not** flip the greyed Developer-options toggle on screen, but `adbd` and network ADB come up.
+
+## Method B — ordered sequence (required on the older `14.46.046-251113`)
+
+On this older build the bare broadcast alone did **not** change state (`init.svc.adbd` stayed stopped). The `DEVELOPER_ENABLE` branch in `EnableService$1.onReceive` compares `getAction()` by reference, so a cold broadcast that arrives before the receiver context is warm misses the branch. Warm it first by starting the service and opening `DevelopmentActivity` (which runs `refreshDbRecord()` on this build), then broadcast:
+
+```sh
+PKG=com.technicolor.enableServices
+SVC="$PKG/.EnableService"
+DEV="com.android.tv.settings/.system.development.DevelopmentActivity"
+
+am start-foreground-service -n "$SVC"
+am startservice -n "$SVC"
+am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS -n "$DEV"
+sleep 3
+am broadcast -W -a oem.intent.action.DEVELOPER_ENABLE -p "$PKG" --ez toggle_value true
+am startservice -n "$SVC"
+sleep 2
+
+getprop init.svc.adbd          # -> running
+getprop service.adb.tcp.port   # -> 5555
+```
+
+Reproducer script (run inside Termux on the box): <https://gist.github.com/rickjoeantony/1f7a1499d38074776dd0fc9bb664140d>
+
+---
+
+## Connect from a PC
+
+```sh
+adb connect <box-ip>:5555
+```
+
+The TV shows **"Allow USB debugging?"** — accept it. You then get a shell:
+
+```
+<box-ip>:5555   device   model:XstreamIPTV1_VT   device:UIW4078ATL
+$ adb shell id
+uid=2000(shell) ... context=u:r:shell:s0
+```
+
+`adb install <apk>` then works directly. On these builds the "Install unknown apps" UI is hard-patched off (`SecurityFragment.needToShowManageResource()` and `isUnknownSourcesBlocked()` both `return true`), so no app-side unknown-sources grant is possible — but the ADB **shell install path bypasses it entirely**.
+
+---
+
+## After ADB is enabled
+
+Disable the Airtel/Tata Elxsi middleware and OTA updaters so they can't revert your changes or re-block app launches (verify names with `pm list packages` first — the component set differs slightly from the HSW4026ATL):
+
+```sh
+adb shell pm disable-user --user 0 com.airtel.tv
+adb shell pm disable-user --user 0 com.tataelxsi.icx
+adb shell pm disable-user --user 0 com.airtel.fti
+adb shell pm disable-user --user 0 com.firmware.update
+adb shell pm disable-user --user 0 com.apps.updater
+```
+
+> **Order matters.** `com.tataelxsi.icx` and `com.airtel.tv` both watch `PACKAGE_ADDED` and disable the launcher/home activity of newly installed apps. Disable **both** before installing any third-party launcher. See [issue #2](https://github.com/naviyanka/EnableGreyedADB/issues/2) and the [CleanYourTV debloat guide](../CLEANYOURTV_GUIDE.md).
+
+---
+
+## Key differences from HSW4026ATL
+
+| | Technicolor HSW4026ATL | Vantiva UIW4078ATL |
+|---|---|---|
+| Android | 11 (SDK 30) | 14 (SDK 34) |
+| SoC | Broadcom | Amlogic |
+| Trigger | Accessibility Service writes the provider + starts services | Single OEM broadcast (`oem.intent.action.DEVELOPER_ENABLE`) from shell/Termux |
+| Sideload needed | Yes (EnableADB.apk) | No — broadcast only |
+| `14.48` behaviour | — | Bare broadcast sufficient |
+| `14.46` behaviour | — | Ordered sequence required (service + DevelopmentActivity first) |
+| Unknown sources | Accessible | Hard-patched off; ADB shell install bypasses it |
+
+---
+
+> Security research / educational use only, on hardware you own or are authorised to test. The CPE is the operator's property. Do not use this to resell service or for any unlawful purpose.

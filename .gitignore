@@ -7,3 +7,4 @@ compiled_res.zip
 app-unaligned.apk
 app-aligned.apk
 *.idsig
+__pycache__/
