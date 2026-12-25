@@ -12,10 +12,12 @@ This guide records a historical report on one HY0001 variant. See the [device ob
 
 | Field | Value |
 |-------|-------|
-| Model | Skyworth HY0001 |
+| Model (`ro.product.model`) | Skyworth HY0001 (`XStream-Smart-Box-002`) |
 | Operator | Airtel Xstream |
-| Android | 10 |
-| Chipset | MStar |
+| Android (`ro.build.version.release`) | 10 |
+| Board Platform (`ro.board.platform`) | MediaTek (`mt5221`) |
+| Firmware / Display ID (`ro.build.display.id`) | `QTG1.200217.001 C9.5.0-20240531` |
+| Build Fingerprint | `Airtel-Xstream/HY0001-Airtel/HY00A:10/QTG1.200217.001/C9.5.0-20240531:user/release-keys` |
 
 ---
 
