@@ -7,7 +7,7 @@ EnableGreyedADB began as [@naviyanka’s](https://github.com/naviyanka/EnableGre
 ## Documented configurations
 
 - **Technicolor HSW4026ATL, Android 11, firmware `5.0.2803-240304`** — historical community reproduction and a separate launcher restriction finding.
-- **Skyworth HY0001, reported MStar variant, Android 10** — independent community discovery on one reported unit. Firmware unknown.
+- **Skyworth HY0001 (Model `XStream-Smart-Box-002`), Android 10, firmware `QTG1.200217.001 C9.5.0-20240531`, platform `mt5221`** — independent community discovery on one reported unit.
 - **Skyworth HY0001, inferred MediaTek variant, Android 10** — one reported failure. Firmware unknown.
 - **Technicolor (Vantiva) UIW4078ATL, Android 14, firmware `14.48.048-261126`** — community-confirmed ADB enable via broadcast on Amlogic hardware. Same Technicolor content provider stack as HSW4026ATL.
 - **Technicolor (Vantiva) UIW4078ATL, Android 14, firmware `14.46.046-251113`** — community-confirmed ADB enable from Termux on the box (no root, no sideload) on an older build. The bare broadcast alone did not take; an ordered sequence was required. See the [UIW4078ATL notes](uiw4078atl/).
