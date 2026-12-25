@@ -11,6 +11,7 @@ EnableGreyedADB began as [@naviyanka’s](https://github.com/naviyanka/EnableGre
 - **Skyworth HY0001, inferred MediaTek variant, Android 10** — one reported failure. Firmware unknown.
 - **Technicolor (Vantiva) UIW4078ATL, Android 14, firmware `14.48.048-261126`** — community-confirmed ADB enable via broadcast on Amlogic hardware. Same Technicolor content provider stack as HSW4026ATL.
 - **Technicolor (Vantiva) UIW4078ATL, Android 14, firmware `14.46.046-251113`** — community-confirmed ADB enable from Termux on the box (no root, no sideload) on an older build. The bare broadcast alone did not take; an ordered sequence was required. See the [UIW4078ATL notes](uiw4078atl/).
+- **ARRIS Xstream4_AR (VIP7220SIAI), Android 12, firmware `12.24.00.4.1`** — a new ARRIS/Amlogic platform reported outside the documented scope. No validated enablement path is known; tracked only. See the [device observations](devices/).
 
 ## Read the research
 
