@@ -126,6 +126,24 @@
           "url": "https://github.com/naviyanka/EnableGreyedADB/issues/15"
         }
       ]
+    },
+    {
+      "id": "arris-vip7220siai",
+      "model": "ARRIS Xstream4_AR (VIP7220SIAI)",
+      "operator": "Airtel",
+      "android": "12",
+      "firmware": "12.24.00.4.1",
+      "hardware": "Exact model, board, and build fingerprint reported by the contributor. Amlogic platform, 2 GB RAM, security patch 2025-01-05. Build fingerprint Airtel-Xstream/Xstream4_AR/VIP7220SIAI:12/STTC.230104.002/12.24.00.4.1:user/release-keys.",
+      "status": "unsupported_configuration",
+      "observation": "Outside the documented scope. A new ARRIS/Amlogic platform distinct from the Technicolor and Skyworth boxes. The contributor reports Developer Options enabled but USB debugging greyed out, no Wireless debugging, adbd stopped, a locked user build (ro.debuggable=0, ro.secure=1, ro.adb.secure=1), and that an unprivileged app (Termux uid 10093) hits Binder transaction errors against PackageManager and Settings and a SecurityException launching the development settings activities. No validated enablement path for this firmware is known. A redacted community report of success on the same model and firmware exists but was not reconstructed. Tracking only.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "murugan778",
+          "role": "Model, firmware, build fingerprint, and read-only diagnostics on the ARRIS VIP7220SIAI",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/20"
+        }
+      ]
     }
   ]
 }

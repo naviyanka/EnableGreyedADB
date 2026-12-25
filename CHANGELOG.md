@@ -1,5 +1,10 @@
 # Changelog
 
+## New device reports and corrections (December 2026)
+
+- Added the ARRIS Xstream4_AR (`VIP7220SIAI`, Android 12, firmware `12.24.00.4.1`, Amlogic) as an unsupported configuration, tracked under #20 (reported by @murugan778). No validated enablement path is known; an unprivileged app hits Binder/SecurityException restrictions, the same class as the Android 14 UIW box.
+- Documented that the enablement app's `port 5555=closed` line is a false negative on the HSW4026ATL: once `adb_enabled=1`, the box listens on TCP 5555 and `adb connect <ip>:5555` + accepting the on-screen prompt connects without root (verified by @DARKLORD1290, #17).
+
 ## UIW4078ATL community findings (December 2026)
 
 - Firmware `14.48.048-261126` identified via OTA image from otachecker.com (reported by @bharathraj0643).

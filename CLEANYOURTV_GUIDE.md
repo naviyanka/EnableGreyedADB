@@ -44,6 +44,8 @@ adb devices
 
 If it shows `unauthorized`, check the TV screen for an authorization dialog and approve it.
 
+> **If the enablement app reported `port 5555=closed`, ignore that line — it is a known false negative.** Once `adb_enabled=1`, the box's own firmware brings `adbd` up listening on TCP 5555, so no root is needed. `adb devices` will not list the box until you connect, so run `adb connect <STB_IP>:5555` directly: the first attempt reports a failed/`unauthorized` authentication, but the TV shows a debugging prompt at that moment — accept it on screen, then run `adb devices` again and the box appears as `device`. Verified on the HSW4026ATL after a recovery wipe by [@DARKLORD1290](https://github.com/naviyanka/EnableGreyedADB/issues/17#issuecomment-8059815884).
+
 ---
 
 ## Phase 1: Enable ADB
