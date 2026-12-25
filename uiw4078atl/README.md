@@ -108,9 +108,28 @@ adb shell pm disable-user --user 0 com.tataelxsi.icx
 adb shell pm disable-user --user 0 com.airtel.fti
 adb shell pm disable-user --user 0 com.firmware.update
 adb shell pm disable-user --user 0 com.apps.updater
+adb shell pm disable-user --user 0 com.android.companiondevicemanager
 ```
 
 > **Order matters.** `com.tataelxsi.icx` and `com.airtel.tv` both watch `PACKAGE_ADDED` and disable the launcher/home activity of newly installed apps. Disable **both** before installing any third-party launcher. See [issue #2](https://github.com/naviyanka/EnableGreyedADB/issues/2) and the [CleanYourTV debloat guide](../CLEANYOURTV_GUIDE.md).
+
+---
+
+## Community walkthrough — suspended box, phone-only (no PC)
+
+On a *suspended* UIW4078ATL the launcher blocks app launches, and you may not have a PC or a USB keyboard to hand. This end-to-end route, confirmed by the community on `14.46.046-251113`, needs only a phone. Credit to **[@krishnakushwa455-crypto](https://github.com/naviyanka/EnableGreyedADB/issues/15)** for the complete write-up, **[@Arnav-Sood03](https://github.com/naviyanka/EnableGreyedADB/issues/15)** for the Termux-open route and the repeated testing that pinned it down, and **[@rickjoeantony](https://github.com/naviyanka/EnableGreyedADB/issues/15)** for the underlying method and diagnostics.
+
+**1. Pair your phone as a keyboard.** Install the **Google TV** app on your phone, tap **Connect TV**, pick your box, and enter the on-screen code (phone and box on the same Wi-Fi). You can now use the app's remote keyboard to type into the box — handy for pasting commands into Termux.
+
+**2. Open Termux on the locked box.** Install **Projectivy Launcher**, enable its **Accessibility** setting, then **Configuration** → Projectivy **Settings** → **Export backup** → choose **Termux** → **Edit Directory** → type `cd` and Enter. Termux is now in the foreground. (See [issue #1](https://github.com/naviyanka/EnableGreyedADB/issues/1) for other ways in.)
+
+**3. Enable ADB.** With the Google TV keyboard, run **Method A** (or **Method B** on `14.46`) from above in the box's Termux.
+
+> **Enable Developer options first.** Reports of Method B "not working" on suspended boxes traced back to Developer options being **off**. Turn it on (Settings → About → press **Build** seven times) before running the sequence. The greyed USB-debugging toggle can stay greyed — `adbd` still comes up.
+
+**4. Connect and debloat from the phone** (no PC needed). Install the **Remote ADB Shell** app on your phone, enter the box IP (Settings → About → Status, e.g. `192.168.1.100`), tap **Connect**, accept the on-TV prompt, then run the `pm disable-user` commands from the [After ADB is enabled](#after-adb-is-enabled) list in its terminal. Also disable **Android TV Core Services** from Settings → Apps → See all apps (no command needed).
+
+**5. Make the launcher survive a reboot.** Without pressing Home, uninstall Projectivy from Settings, reinstall it from the Play Store, set it as the default launcher, and grant its permissions. Then in Projectivy **Settings → Power Options → Auto Start on Boot**, select **Projectivy Launcher**. Reinstall any apps you want so they show up in the launcher.
 
 ---
 

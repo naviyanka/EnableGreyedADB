@@ -1,5 +1,11 @@
 # Changelog
 
+## UIW4078ATL phone-only walkthrough (December 2026)
+
+- Added a community-confirmed, phone-only end-to-end walkthrough to the [`uiw4078atl/`](uiw4078atl/) guide for suspended boxes: pairing a phone as a keyboard via the Google TV app, opening Termux through Projectivy's export-backup route, enabling Developer options before the sequence, debloating from the phone via the Remote ADB Shell app (no PC), and setting Projectivy to auto-start on boot. Credit to @krishnakushwa455-crypto (complete write-up), @Arnav-Sood03 (Termux-open route and testing), and @rickjoeantony (method and diagnostics), confirmed on #15.
+- Noted that the earlier Method B failures on a suspended unit traced to Developer options being off, not the method or firmware.
+- Added `com.android.companiondevicemanager` to the post-ADB debloat list.
+
 ## New device reports and corrections (December 2026)
 
 - Added the ARRIS Xstream4_AR (`VIP7220SIAI`, Android 12, firmware `12.24.00.4.1`, Amlogic) as an unsupported configuration, tracked under #20 (reported by @murugan778). No validated enablement path is known; an unprivileged app hits Binder/SecurityException restrictions, the same class as the Android 14 UIW box.
