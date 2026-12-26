@@ -4,6 +4,10 @@
   <img src="assets/banner.png" alt="EnableGreyedADB — re-enabling greyed-out USB debugging on Airtel Xstream set-top boxes" width="820">
 </p>
 
+<p align="center">
+  <a href="https://naviyanka.github.io/EnableGreyedADB/"><strong>🌐 Website &amp; device compatibility explorer →</strong></a>
+</p>
+
 EnableGreyedADB began as [@naviyanka’s](https://github.com/naviyanka/EnableGreyedADB/blob/54fe6cd0bc9cf68212f3a417375575015a69e184/EXPLOIT_METHODOLOGY.md) personal research into why USB debugging was greyed out on a Technicolor Airtel Xstream set-top box. Community contributors later reproduced the Technicolor finding on a documented firmware build, reported behavior on other variants, and independently documented a Skyworth finding.
 
 **Start with your exact model and firmware.** The [device observations](devices/) distinguish historical results, individual failures, and configurations outside the documented scope. The APKs already in this repository are historical research artifacts. This documentation update provides no new application validation or release.
