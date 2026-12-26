@@ -1,0 +1,20 @@
+# EnableGreyedADB
+
+> Community-driven security research and device compatibility documentation for greyed-out
+> USB debugging (ADB) on Airtel Xstream Android TV set-top boxes. Educational, own-hardware
+> only. Not a subscription bypass. MIT licensed. Not affiliated with any operator or manufacturer.
+
+## Site
+- [Homepage](https://naviyanka.github.io/EnableGreyedADB/): overview, device explorer, FAQ, community and safety notes.
+
+## Canonical documentation (GitHub)
+- [Repository](https://github.com/naviyanka/EnableGreyedADB): source of truth for all docs.
+- [Device compatibility database](https://github.com/naviyanka/EnableGreyedADB/tree/master/devices): per-model, per-firmware records with evidence status.
+- [Compatibility dataset (JSON)](https://raw.githubusercontent.com/naviyanka/EnableGreyedADB/master/devices/compatibility.json): structured data.
+- [Research methodology](https://github.com/naviyanka/EnableGreyedADB/blob/master/EXPLOIT_METHODOLOGY.md): original write-up.
+- [Security policy](https://github.com/naviyanka/EnableGreyedADB/blob/master/SECURITY.md): scope, limitations and responsible disclosure.
+- [Changelog](https://github.com/naviyanka/EnableGreyedADB/blob/master/CHANGELOG.md): project history.
+
+## Notes
+- Report a device via the GitHub issue form; successes and failures both help.
+- This site does not reproduce step-by-step enablement procedures.

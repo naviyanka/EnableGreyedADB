@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnableGreyedADB — Airtel Xstream ADB research & device compatibility</title>
+<meta name="description" content="Community-driven security research into why USB debugging ships greyed out on operator-locked Airtel Xstream Android TV set-top boxes — with a searchable device compatibility database, documented historical findings, FAQ and responsible-disclosure notes. Own hardware only.">
+<link rel="canonical" href="https://naviyanka.github.io/EnableGreyedADB/">
+<meta name="robots" content="index, follow">
+<meta name="author" content="naviyanka and the EnableGreyedADB community">
+<meta name="theme-color" content="#0a0e13">
+
+<!-- Open Graph / Twitter -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EnableGreyedADB">
+<meta property="og:title" content="EnableGreyedADB — Airtel Xstream ADB research & device compatibility">
+<meta property="og:description" content="Why USB debugging ships greyed out on Airtel Xstream set-top boxes: community research, a searchable device compatibility database, and responsible-disclosure notes. Own hardware only.">
+<meta property="og:url" content="https://naviyanka.github.io/EnableGreyedADB/">
+<meta property="og:image" content="https://naviyanka.github.io/EnableGreyedADB/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EnableGreyedADB — Airtel Xstream ADB research & device compatibility">
+<meta name="twitter:description" content="Community research into greyed-out USB debugging on Airtel Xstream boxes, with a searchable device compatibility database. Own hardware only.">
+<meta name="twitter:image" content="https://naviyanka.github.io/EnableGreyedADB/assets/social-preview.png">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preload" href="assets/style.css" as="style">
+<link rel="stylesheet" href="assets/style.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://naviyanka.github.io/EnableGreyedADB/#website",
+      "url": "https://naviyanka.github.io/EnableGreyedADB/",
+      "name": "EnableGreyedADB",
+      "description": "Community-driven research and device compatibility documentation for greyed-out USB debugging on Airtel Xstream set-top boxes.",
+      "inLanguage": "en",
+      "license": "https://github.com/naviyanka/EnableGreyedADB/blob/master/LICENSE"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "EnableGreyedADB",
+      "codeRepository": "https://github.com/naviyanka/EnableGreyedADB",
+      "programmingLanguage": "Documentation",
+      "license": "https://spdx.org/licenses/MIT.html",
+      "about": "Security research on greyed-out USB debugging (ADB) on Airtel Xstream Android TV set-top boxes.",
+      "author": { "@type": "Person", "name": "naviyanka", "url": "https://github.com/naviyanka" }
+    }
+  ]
+}
+</script>
+<!-- DATASET-JSONLD:START -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Airtel Xstream set-top box ADB / USB-debugging compatibility",
+  "description": "Community-maintained compatibility records for enabling greyed-out USB debugging (ADB) on Airtel Xstream Android TV set-top boxes, by model and firmware, with evidence status from historical reproduction to reported failure.",
+  "url": "https://naviyanka.github.io/EnableGreyedADB/#devices",
+  "keywords": [
+    "Airtel Xstream",
+    "ADB",
+    "USB debugging",
+    "Android TV",
+    "set-top box",
+    "device compatibility",
+    "Technicolor HSW4026ATL",
+    "Skyworth HY0001 (reported MStar)",
+    "Skyworth HY0001 (inferred MediaTek)",
+    "Technicolor (Vantiva) UIW4078ATL",
+    "Technicolor (Vantiva) UIW4078ATL",
+    "ARRIS Xstream4_AR (VIP7220SIAI)"
+  ],
+  "license": "https://spdx.org/licenses/MIT.html",
+  "isAccessibleForFree": true,
+  "creator": {
+    "@type": "Organization",
+    "name": "EnableGreyedADB community",
+    "url": "https://github.com/naviyanka/EnableGreyedADB"
+  },
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://raw.githubusercontent.com/naviyanka/EnableGreyedADB/master/devices/compatibility.json"
+    }
+  ]
+}
+</script>
+      <!-- DATASET-JSONLD:END -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Why is USB debugging greyed out on Airtel Xstream boxes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Operators ship these Android TV set-top boxes with USB/ADB debugging locked off at the firmware and policy level, for example persist.sys.usb.config=none and ro.debuggable=0, and in some cases a restricted user profile. The toggle is visible but disabled. This project documents why, per model and firmware build." } },
+    { "@type": "Question", "name": "Is this legal or allowed?",
+      "acceptedAnswer": { "@type": "Answer", "text": "This is educational security research and device-compatibility documentation intended for hardware you own. It does not bypass content subscriptions and does not provide pirated services. Work only on equipment you own or are authorised to test, and review the project's security policy and each device's noted limitations first." } },
+    { "@type": "Question", "name": "Which devices are documented?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Currently the Technicolor HSW4026ATL, Technicolor/Vantiva UIW4078ATL, Skyworth HY0001, and ARRIS Xstream4_AR (VIP7220SIAI), across several Android versions and firmware builds. The device explorer is generated from the project's compatibility dataset; statuses range from historical reproduction to reported failure and unsupported." } },
+    { "@type": "Question", "name": "Does the method work on my exact box?",
+      "acceptedAnswer": { "@type": "Answer", "text": "It depends heavily on the exact model and firmware build; a result that applies to one build often does not apply to another. Match your exact model and firmware in the device explorer first. If your configuration is not listed, a device report, even a failed one, is valuable." } },
+    { "@type": "Question", "name": "What is the TV Code 6 or account suspended screen?",
+      "acceptedAnswer": { "@type": "Answer", "text": "On some boxes, when a DTH subscription lapses, the operator launcher blocks opening other apps and shows an error overlay. The project documents this behaviour as part of device research; it is a software lock on hardware you own, not a way to obtain paid channels." } },
+    { "@type": "Question", "name": "Do I need root?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The documented findings are non-root, firmware-level observations. The project does not distribute root exploits, and the archived APKs are historical research artifacts with no new validation." } },
+    { "@type": "Question", "name": "How do I contribute or report a device?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Open a device report on GitHub with your exact model, firmware build, and what you observed. Successes, failures and partial results all help map the landscape. Contributors are credited in the community section and in the device records." } },
+    { "@type": "Question", "name": "Is this affiliated with Airtel, Technicolor, Skyworth or ARRIS?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. It is an independent, community-driven research project under the MIT license, not affiliated with or endorsed by any operator or manufacturer. Product and company names are used only for identification." } }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Enable<span class="g">Greyed</span><span class="a">ADB</span></a>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="navlinks">
+        <li><a href="#devices">Devices</a></li>
+        <li><a href="#research">Research</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#community">Community</a></li>
+        <li><a href="#security">Security</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="https://github.com/naviyanka/EnableGreyedADB" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<span id="top"></span>
+
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-h1">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">android-tv security research</span>
+      <h1 id="hero-h1">Enable<span class="g">Greyed</span><span class="a">ADB</span></h1>
+      <p class="lede">Why USB debugging ships <strong>greyed out</strong> on operator-locked Airtel Xstream set-top boxes — researched in the open, documented per model and firmware, on hardware you own.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#devices">Explore devices</a>
+        <a class="btn" href="https://github.com/naviyanka/EnableGreyedADB" rel="noopener">View on GitHub</a>
+      </div>
+      <p class="fineprint">MIT&nbsp;licensed · community-driven · <b>own hardware only</b></p>
+    </div>
+    <div class="hero-media">
+      <div class="term" role="img" aria-label="Terminal showing USB debugging documented from greyed to enabled on a documented device.">
+        <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">device-notes</span></div>
+        <div class="term-body" aria-hidden="true">
+          <div><span class="c"># model</span> <span class="v">UIW4078ATL · Android 14</span></div>
+          <div><span class="k">usb_debugging</span> <span class="c">:</span> <span class="off">greyed</span> <span class="arrow">&rarr;</span> <span class="on">documented</span></div>
+          <div><span class="k">mechanism</span> <span class="c">:</span> <span class="v">oem broadcast (exported)</span></div>
+          <div><span class="k">root</span> <span class="c">:</span> <span class="v">not required</span></div>
+          <div><span class="c"># status</span> <span class="on">community-confirmed ✓</span><span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats" aria-label="Project at a glance">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat"><div class="n" data-count="6">6</div><div class="l">Devices documented</div></div>
+      <div class="stat"><div class="n" data-count="15">15</div><div class="l">Community contributors</div></div>
+      <div class="stat"><div class="n" data-count="4">4</div><div class="l">Hardware families</div></div>
+      <div class="stat"><div class="n">MIT</div><div class="l">Open source</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVICES -->
+<section id="devices" aria-labelledby="devices-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">compatibility</span>
+      <h2 id="devices-h">Device compatibility explorer</h2>
+      <p>Search and filter documented Airtel Xstream boxes by model, firmware and evidence status. Generated from the project's <a href="https://github.com/naviyanka/EnableGreyedADB/blob/master/devices/compatibility.json" rel="noopener">compatibility dataset</a> — one source of truth.</p>
+    </div>
+
+    <div class="explorer-controls reveal">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="deviceSearch" placeholder="Search model, firmware or Android version…" aria-label="Search devices">
+      </div>
+      <div class="filters" role="group" aria-label="Filter by status">
+        <button class="chip" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" data-filter="historical_reproduction" aria-pressed="false">Historical reproduction</button>
+        <button class="chip" data-filter="community_discovery" aria-pressed="false">Community discovery</button>
+        <button class="chip" data-filter="reported_failure" aria-pressed="false">Reported failure</button>
+        <button class="chip" data-filter="unsupported_configuration" aria-pressed="false">Unsupported</button>
+      </div>
+    </div>
+
+    <div class="device-grid" id="deviceGrid">
+      <!-- DEVICES:START -->
+      <article class="device reveal" data-status="historical_reproduction" data-search="Technicolor HSW4026ATL android 11 5.0.2803-240304 Historical reproduction Airtel technicolor-hsw4026atl">
+        <div class="device-top">
+          <h3>Technicolor HSW4026ATL</h3>
+          <span class="badge historical_reproduction">Historical reproduction</span>
+        </div>
+        <div class="meta">
+          <span><b>Android</b> 11</span>
+          <span><b>Firmware</b> 5.0.2803-240304</span>
+          <span><b>Operator</b> Airtel</span>
+        </div>
+        <p class="obs">Historical reproduction on the exact reported firmware. The separate launcher restriction was also documented. The report does not identify the APK by checksum.</p>
+        <div class="evidence">
+          <a href="https://github.com/naviyanka/EnableGreyedADB/blob/54fe6cd0bc9cf68212f3a417375575015a69e184/EXPLOIT_METHODOLOGY.md" rel="noopener" title="Original Technicolor research and project author"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@naviyanka</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/2" rel="noopener" title="Historical reproduction and firmware identification"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@G-Venkatakrishna</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104" rel="noopener" title="Independent launcher watcher discovery"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@G-Venkatakrishna</a>
+        </div>
+      </article>
+      <article class="device reveal" data-status="community_discovery" data-search="Skyworth HY0001 (reported MStar) android 10 Unknown Community discovery Airtel skyworth-hy0001-mstar">
+        <div class="device-top">
+          <h3>Skyworth HY0001 (reported MStar)</h3>
+          <span class="badge community_discovery">Community discovery</span>
+        </div>
+        <div class="meta">
+          <span><b>Android</b> 10</span>
+          <span><b>Firmware</b> Unknown</span>
+          <span><b>Operator</b> Airtel</span>
+        </div>
+        <p class="obs">The Technicolor app failed on this unit. The same contributor later reported a separate Skyworth finding and a result that survived reboot. The packaged companion APK has no independent validation in this record.</p>
+        <div class="evidence">
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7437144902" rel="noopener" title="Original failed Technicolor-app test and reported MStar identification"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@Im-1ucky</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574" rel="noopener" title="Independent Skyworth discovery and reported result"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@Im-1ucky</a>
+        </div>
+      </article>
+      <article class="device reveal" data-status="reported_failure" data-search="Skyworth HY0001 (inferred MediaTek) android 10 Unknown Reported failure Airtel skyworth-hy0001-mediatek">
+        <div class="device-top">
+          <h3>Skyworth HY0001 (inferred MediaTek)</h3>
+          <span class="badge reported_failure">Reported failure</span>
+        </div>
+        <div class="meta">
+          <span><b>Android</b> 10</span>
+          <span><b>Firmware</b> Unknown</span>
+          <span><b>Operator</b> Airtel</span>
+        </div>
+        <p class="obs">One reporter observed a refused connection after trying ADBTrigger. Applies to the reported unit only.</p>
+        <div class="evidence">
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/3" rel="noopener" title="Single-unit failure report and package evidence"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@pankajsharmamp</a>
+        </div>
+      </article>
+      <article class="device reveal" data-status="community_discovery" data-search="Technicolor (Vantiva) UIW4078ATL android 14 14.48.048-261126 Community discovery Airtel technicolor-uiw4078atl">
+        <div class="device-top">
+          <h3>Technicolor (Vantiva) UIW4078ATL</h3>
+          <span class="badge community_discovery">Community discovery</span>
+        </div>
+        <div class="meta">
+          <span><b>Android</b> 14</span>
+          <span><b>Firmware</b> 14.48.048-261126</span>
+          <span><b>Operator</b> Airtel</span>
+        </div>
+        <p class="obs">Community-confirmed ADB enable via broadcast to com.technicolor.enableServices. Same Technicolor content provider stack as HSW4026ATL. OTA firmware analysis independently confirmed the provider infrastructure on Android 14. No APK sideloading required.</p>
+        <div class="evidence">
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/1" rel="noopener" title="Original model and installation restriction report"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@TechMorgan</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7921103250" rel="noopener" title="OTA update checker link and additional observation"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@bharathraj0643</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7923573913" rel="noopener" title="OTA firmware extraction and partition analysis confirming Technicolor provider stack"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@naviyanka</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7953831547" rel="noopener" title="Confirmed working ADB enable method and full exported components inventory"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@ArchaicScorer</a>
+        </div>
+      </article>
+      <article class="device reveal" data-status="community_discovery" data-search="Technicolor (Vantiva) UIW4078ATL android 14 14.46.046-251113 Community discovery Airtel technicolor-uiw4078atl-1446">
+        <div class="device-top">
+          <h3>Technicolor (Vantiva) UIW4078ATL</h3>
+          <span class="badge community_discovery">Community discovery</span>
+        </div>
+        <div class="meta">
+          <span><b>Android</b> 14</span>
+          <span><b>Firmware</b> 14.46.046-251113</span>
+          <span><b>Operator</b> Airtel</span>
+        </div>
+        <p class="obs">Community-confirmed ADB enable from Termux on the box with no root and no sideloaded APK. On this older build the bare DEVELOPER_ENABLE broadcast alone did not take; an ordered sequence (start EnableService, open DevelopmentActivity, then broadcast) was required. Reboot-persistent on the reported unit. Same Technicolor enableServices and content provider stack as 14.48.048-261126.</p>
+        <div class="evidence">
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/15" rel="noopener" title="Confirmed ADB enable from Termux via ordered broadcast sequence on build 14.46.046-251113"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@rickjoeantony</a>
+        </div>
+      </article>
+      <article class="device reveal" data-status="community_discovery" data-search="ARRIS Xstream4_AR (VIP7220SIAI) android 12 12.24.00.4.1 Community discovery Airtel arris-vip7220siai">
+        <div class="device-top">
+          <h3>ARRIS Xstream4_AR (VIP7220SIAI)</h3>
+          <span class="badge community_discovery">Community discovery</span>
+        </div>
+        <div class="meta">
+          <span><b>Android</b> 12</span>
+          <span><b>Firmware</b> 12.24.00.4.1</span>
+          <span><b>Operator</b> Airtel</span>
+        </div>
+        <p class="obs">Community discovery, confirmed outside this repo and credited to it. ADB is enabled through the same exported, permission-less broadcast as the UIW4078ATL, oem.intent.action.DEVELOPER_ENABLE with the boolean extra toggle_value, here hosted by the system-uid app com.arris.icxcontentprovider. Sending it runs the OEM enableADB() routine (the operator TR-069 EnableADB call), which sets adb_enabled=1, writes a persistent vendor flag, and flips persist.sys.usb.config=adb. adbd then listens on TCP 5555, so adb connect plus accepting the on-screen prompt gives a full shell, reboot-persistent, with no root. The suspended-box kiosk (com.airtel.tv checkSubscriptionAndLaunchTVCode6) and the TR-069 re-lock client (com.tataelxsi.icx) are cleared with reversible pm disable-user, the same debloat family as the other boxes. This confirms the Technicolor, Vantiva, and ARRIS boxes share one enable mechanism. Original read-only diagnostics reported by murugan778.</p>
+        <div class="evidence">
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/20" rel="noopener" title="Model, firmware, build fingerprint, and read-only diagnostics on the ARRIS VIP7220SIAI"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@murugan778</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/20#issuecomment-8103220114" rel="noopener" title="Independent no-root ADB enable on the ARRIS VIP7220SIAI via the oem.intent.action.DEVELOPER_ENABLE receiver in com.arris.icxcontentprovider, reported via Reddit and credited to this repo"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;flex:none"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>@xpjain</a>
+        </div>
+      </article>
+      <!-- DEVICES:END -->
+    </div>
+    <p class="no-results" id="noResults">No devices match that search.</p>
+
+    <p class="explorer-foot reveal">Your box isn't here, or behaves differently? <a href="https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml" rel="noopener">Open a device report</a> — successes and failures both help map the landscape.</p>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research" aria-labelledby="research-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">research</span>
+      <h2 id="research-h">Documented findings</h2>
+      <p>High-level overview of what the community has mapped. Full technical notes live in the repository — this site does not reproduce step-by-step enablement procedures.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <span class="tag">technicolor · vantiva · arris</span>
+        <h3>One shared OEM switch</h3>
+        <p>The HSW4026ATL, UIW4078ATL and ARRIS VIP7220SIAI all expose the same exported, permission-less OEM developer broadcast. Confirming it on the ARRIS/Amlogic side showed these families share a single enable mechanism.</p>
+        <a class="more" href="https://github.com/naviyanka/EnableGreyedADB/tree/master/devices" rel="noopener">Device observations →</a>
+      </article>
+      <article class="card reveal">
+        <span class="tag">skyworth hy0001</span>
+        <h3>A separate, firmware-gated path</h3>
+        <p>The Skyworth HY0001 uses a different custom-permission broadcast, discovered independently. Whether it fires is strongly firmware-dependent — one build works, a newer build on identical hardware does not.</p>
+        <a class="more" href="https://github.com/naviyanka/EnableGreyedADB/tree/master/skyworth-hy0001" rel="noopener">Skyworth notes →</a>
+      </article>
+      <article class="card reveal">
+        <span class="tag">suspended boxes</span>
+        <h3>Launcher locks & recovery</h3>
+        <p>On lapsed subscriptions the operator launcher blocks apps behind a "TV Code 6" overlay. The notes cover the behaviour, reversible debloat, and recovering a box from a factory-reset / signal-lock trap.</p>
+        <a class="more" href="https://github.com/naviyanka/EnableGreyedADB/blob/master/CLEANYOURTV_GUIDE.md" rel="noopener">Recovery notes →</a>
+      </article>
+      <article class="card reveal">
+        <span class="tag">origin</span>
+        <h3>The original methodology</h3>
+        <p>Where it started: one person's reverse-engineering of why USB debugging was greyed out on a Technicolor box, and the content-provider finding behind it.</p>
+        <a class="more" href="https://github.com/naviyanka/EnableGreyedADB/blob/master/EXPLOIT_METHODOLOGY.md" rel="noopener">Read the methodology →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">questions</span>
+      <h2 id="faq-h">Frequently asked</h2>
+      <p>Straight answers, from verified project information.</p>
+    </div>
+    <div class="faq">
+      <details class="qa reveal"><summary>Why is USB debugging greyed out on Airtel Xstream boxes?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>Operators ship these Android TV set-top boxes with USB/ADB debugging locked off at the firmware and policy level (for example <code>persist.sys.usb.config=none</code>, <code>ro.debuggable=0</code>, and in some cases a restricted user profile). The toggle is visible but disabled. This project documents why, per model and firmware build.</p></div></details>
+      <details class="qa reveal"><summary>Is this legal or allowed?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>This is educational security research and device-compatibility documentation intended for hardware you own. It does not bypass content subscriptions and does not provide pirated services. Work only on equipment you own or are authorised to test, and review the project's <a href="https://github.com/naviyanka/EnableGreyedADB/blob/master/SECURITY.md" rel="noopener">security policy</a> and each device's noted limitations first.</p></div></details>
+      <details class="qa reveal"><summary>Which devices are documented?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>Currently the Technicolor HSW4026ATL, Technicolor/Vantiva UIW4078ATL, Skyworth HY0001, and ARRIS Xstream4_AR (VIP7220SIAI), across several Android versions and firmware builds. The explorer above is generated from the compatibility dataset; statuses range from historical reproduction to reported failure and unsupported.</p></div></details>
+      <details class="qa reveal"><summary>Does the method work on my exact box?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>It depends heavily on the exact model and firmware build — a result that applies to one build often doesn't apply to another. Match your exact model and firmware in the explorer first. If your configuration isn't listed, a device report (even a failed one) is valuable.</p></div></details>
+      <details class="qa reveal"><summary>What is the "TV Code 6 / account suspended" screen?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>On some boxes, when a DTH subscription lapses, the operator launcher blocks opening other apps and shows an error overlay. The project documents this behaviour as part of device research; it is a software lock on hardware you own, not a way to obtain paid channels.</p></div></details>
+      <details class="qa reveal"><summary>Do I need root?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>The documented findings are non-root, firmware-level observations. The project does not distribute root exploits, and the archived APKs are historical research artifacts with no new validation.</p></div></details>
+      <details class="qa reveal"><summary>How do I contribute or report a device?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>Open a <a href="https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml" rel="noopener">device report</a> with your exact model, firmware build and what you observed. Successes, failures and partial results all help. Contributors are credited in the community section and in the device records.</p></div></details>
+      <details class="qa reveal"><summary>Is this affiliated with Airtel, Technicolor, Skyworth or ARRIS?<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></summary><div class="answer"><p>No. It's an independent, community-driven research project under the MIT license, not affiliated with or endorsed by any operator or manufacturer. Product and company names are used only for identification.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community" aria-labelledby="community-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">community</span>
+      <h2 id="community-h">Mapped in the open, together</h2>
+      <p>This began as one person's notes and is now a small, growing group reproducing findings, cracking new models and helping whoever turns up stuck. Every box here was worked out publicly.</p>
+    </div>
+
+    <h3 style="font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;margin:0 0 16px">Research, methods &amp; tools</h3>
+    <div class="people reveal" style="margin-bottom:32px">
+      <a class="person" href="https://github.com/naviyanka" rel="noopener"><span class="av">na</span><span class="who"><b>@naviyanka</b><span>Original Technicolor research &amp; project author</span></span></a>
+      <a class="person" href="https://github.com/Im-1ucky" rel="noopener"><span class="av">im</span><span class="who"><b>@Im-1ucky</b><span>Independent Skyworth HY0001 discovery</span></span></a>
+      <a class="person" href="https://github.com/ArchaicScorer" rel="noopener"><span class="av">ar</span><span class="who"><b>@ArchaicScorer</b><span>UIW4078ATL enable + component inventory</span></span></a>
+      <a class="person" href="https://github.com/rickjoeantony" rel="noopener"><span class="av">ri</span><span class="who"><b>@rickjoeantony</b><span>Termux ordered-sequence + TV-Home launcher</span></span></a>
+      <a class="person" href="https://github.com/Arnav-Sood03" rel="noopener"><span class="av">ar</span><span class="who"><b>@Arnav-Sood03</b><span>Suspended-box testing &amp; full walkthrough</span></span></a>
+      <a class="person" href="https://github.com/krishnakushwa455-crypto" rel="noopener"><span class="av">kr</span><span class="who"><b>@krishnakushwa455-crypto</b><span>Phone-only end-to-end walkthrough</span></span></a>
+      <a class="person" href="https://github.com/bharathraj0643" rel="noopener"><span class="av">bh</span><span class="who"><b>@bharathraj0643</b><span>UIW OTA identification · StbLab app</span></span></a>
+      <a class="person" href="https://github.com/G-Venkatakrishna" rel="noopener"><span class="av">gv</span><span class="who"><b>@G-Venkatakrishna</b><span>HSW4026ATL reproduction &amp; launcher watcher</span></span></a>
+      <a class="person" href="https://github.com/naviyanka/EnableGreyedADB/issues/17" rel="noopener"><span class="av">da</span><span class="who"><b>@DARKLORD1290</b><span>HSW4026ATL port-5555 correction</span></span></a>
+      <a class="person" href="https://www.reddit.com/user/xpjain/" rel="noopener"><span class="av">xp</span><span class="who"><b>u/xpjain</b><span>Independent ARRIS VIP7220SIAI solve</span></span></a>
+    </div>
+
+    <h3 style="font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;margin:0 0 16px">Device reports that mapped the landscape</h3>
+    <div class="people reveal">
+      <a class="person" href="https://github.com/naviyanka/EnableGreyedADB/issues/1" rel="noopener"><span class="av">tm</span><span class="who"><b>@TechMorgan</b><span>UIW4078ATL</span></span></a>
+      <a class="person" href="https://github.com/naviyanka/EnableGreyedADB/issues/3" rel="noopener"><span class="av">pa</span><span class="who"><b>@pankajsharmamp</b><span>HY0001 (MediaTek) failure report</span></span></a>
+      <a class="person" href="https://github.com/naviyanka/EnableGreyedADB/issues/12" rel="noopener"><span class="av">sk</span><span class="who"><b>@SKVhacks</b><span>Suspended-box install</span></span></a>
+      <a class="person" href="https://github.com/naviyanka/EnableGreyedADB/issues/19" rel="noopener"><span class="av">ra</span><span class="who"><b>@rahul87878</b><span>HY0001 C10.5.0 &amp; signal-lock trap</span></span></a>
+      <a class="person" href="https://github.com/naviyanka/EnableGreyedADB/issues/20" rel="noopener"><span class="av">mu</span><span class="who"><b>@murugan778</b><span>ARRIS VIP7220SIAI diagnostics</span></span></a>
+      <a class="person" href="https://github.com/naviyanka/EnableGreyedADB/issues/24" rel="noopener"><span class="av">ew</span><span class="who"><b>@ewre324</b><span>HSW4026ATL on Android 9</span></span></a>
+    </div>
+
+    <p class="explorer-foot reveal">Got one of these boxes — working, failing, or in between? <a href="https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml" rel="noopener">You're welcome here.</a></p>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="security" aria-labelledby="security-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">safety &amp; disclosure</span>
+      <h2 id="security-h">Scope &amp; responsible use</h2>
+      <p>This project is research and documentation, held to a clear ethical line.</p>
+    </div>
+    <div class="security-card reveal">
+      <svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+      <ul class="security-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><b>Own hardware only.</b> Work solely on equipment you own or are explicitly authorised to test.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><b>Not a subscription bypass.</b> Nothing here provides pirated channels or paid content; subscriptions remain the user's own.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><b>Historical artifacts.</b> Archived APKs and guides are research records for the reported configurations, with no new validation.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><b>Responsible disclosure.</b> Report unpublished vulnerabilities privately per the <a href="https://github.com/naviyanka/EnableGreyedADB/blob/master/SECURITY.md" rel="noopener">security policy</a>, not in public issues.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><b>Changes can persist.</b> Tools may alter settings, survive reboots, or expose a debugging interface. Review the risks before evaluating any artifact.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">Enable<span class="g">Greyed</span><span class="a">ADB</span></a>
+        <p>Community-driven Android TV security research and device compatibility documentation for Airtel Xstream set-top boxes.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>Project</h4>
+          <a href="https://github.com/naviyanka/EnableGreyedADB" rel="noopener">Repository</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/tree/master/devices" rel="noopener">Device database</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/blob/master/CHANGELOG.md" rel="noopener">Changelog</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/blob/master/LICENSE" rel="noopener">MIT License</a>
+        </div>
+        <div class="foot-col">
+          <h4>Contribute</h4>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml" rel="noopener">Report a device</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/blob/master/.github/CONTRIBUTING.md" rel="noopener">Contributing guide</a>
+          <a href="https://github.com/naviyanka/EnableGreyedADB/blob/master/SECURITY.md" rel="noopener">Security policy</a>
+        </div>
+        <div class="foot-col">
+          <h4>On this page</h4>
+          <a href="#devices">Devices</a>
+          <a href="#research">Research</a>
+          <a href="#faq">FAQ</a>
+          <a href="#community">Community</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>MIT licensed · © the EnableGreyedADB community</span>
+      <span>Independent project. Not affiliated with or endorsed by Airtel, Technicolor/Vantiva, Skyworth or ARRIS.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
