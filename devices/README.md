@@ -9,7 +9,7 @@ These records describe historical findings and individual reports. Each result a
 | Skyworth HY0001 (inferred MediaTek) | 10 | Unknown | Reported failure |
 | Technicolor (Vantiva) UIW4078ATL | 14 | 14.48.048-261126 | Community discovery |
 | Technicolor (Vantiva) UIW4078ATL | 14 | 14.46.046-251113 | Community discovery |
-| ARRIS Xstream4_AR (VIP7220SIAI) | 12 | 12.24.00.4.1 | Unsupported configuration |
+| ARRIS Xstream4_AR (VIP7220SIAI) | 12 | 12.24.00.4.1 | Community discovery |
 
 ## Technicolor HSW4026ATL
 
@@ -49,8 +49,9 @@ Community-confirmed ADB enable from Termux on the box with no root and no sidelo
 
 ## ARRIS Xstream4_AR (VIP7220SIAI)
 
-Outside the documented scope and tracked only. A new ARRIS/Amlogic platform (Android 12, build `12.24.00.4.1`) distinct from the Technicolor and Skyworth boxes. The reporter observed Developer Options enabled but USB debugging greyed out, no Wireless debugging, `adbd` stopped, and a locked `user` build (`ro.debuggable=0`, `ro.secure=1`, `ro.adb.secure=1`). An unprivileged app (Termux `uid=10093`) hit Binder transaction errors against PackageManager and Settings and a SecurityException launching the development settings activities — the same class of restriction as the Android 14 UIW box. No validated enablement path for this firmware is known. A redacted community report of success on the same model and firmware was referenced but deliberately not reconstructed.
+Community discovery on a new ARRIS/Amlogic platform (Android 12, build `12.24.00.4.1`), confirmed outside this repository and credited to it. The box was first reported here with Developer Options enabled but USB debugging greyed out, no Wireless debugging, `adbd` stopped, and a locked `user` build (`ro.debuggable=0`, `ro.secure=1`, `ro.adb.secure=1`) — the same class of restriction as the Android 14 UIW box. A public writeup later documented a working, reboot-persistent, no-root enable on the same model: the ADB switch is the same exported, permission-less `oem.intent.action.DEVELOPER_ENABLE` broadcast (extra `toggle_value`) used on the UIW4078ATL, here hosted by the system-uid app `com.arris.icxcontentprovider`. It runs the OEM `enableADB()` routine (the operator's TR-069 `EnableADB` call), setting `adb_enabled=1`, writing a persistent vendor flag, and flipping `persist.sys.usb.config=adb`, after which `adbd` listens on TCP 5555. The suspended-box kiosk (`com.airtel.tv` `checkSubscriptionAndLaunchTVCode6`) and the TR-069 re-lock client (`com.tataelxsi.icx`) are cleared with reversible `pm disable-user`. This confirms the Technicolor, Vantiva, and ARRIS boxes share one enable mechanism.
 
 - [@murugan778 — Model, firmware, build fingerprint, and read-only diagnostics on the ARRIS VIP7220SIAI](https://github.com/naviyanka/EnableGreyedADB/issues/20)
+- [@xpjain — Independent no-root ADB enable via the `oem.intent.action.DEVELOPER_ENABLE` receiver in `com.arris.icxcontentprovider`, reported via Reddit and credited to this repo](https://github.com/naviyanka/EnableGreyedADB/issues/20#issuecomment-8103220114)
 
 The [JSON database](compatibility.json) records the structured data. Update both files when the evidence changes. CI checks the table against JSON. Submit new observations using the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). A failed or incomplete observation is useful when it includes the exact model and any known firmware or artifact revision.
