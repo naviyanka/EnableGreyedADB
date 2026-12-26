@@ -59,6 +59,8 @@ This began as one person's notes on why USB debugging was greyed out on a single
 
 Got one of these boxes — working, failing, or somewhere in between? You're welcome here. Open a [device report](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml) and you'll be on this list too.
 
+Prefer to just chat, swap tips, or share a tool? The [**Discussions board**](https://github.com/naviyanka/EnableGreyedADB/discussions) is open — including a running list of [featured apps & mods for unlocked boxes](https://github.com/naviyanka/EnableGreyedADB/discussions/31).
+
 ## Contribute
 
 Share device observations through the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). Include the model, firmware if known, the revision or artifact you tested, and a short description of what happened. Failed and incomplete observations are welcome. See [contributing](.github/CONTRIBUTING.md) for public report guidance and the [security policy](SECURITY.md) for unpublished vulnerabilities.
