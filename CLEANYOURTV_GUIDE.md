@@ -398,6 +398,18 @@ The STB has no Miracast/WiFi Direct support. Use **Google Home app > Cast my scr
 
 The STB's display density is 320 (effective resolution 960x540dp). UI elements designed for 160dpi TVs render 2x too large. If building CleanYourTV from source, adjust layout XML sizes accordingly.
 
+### Factory reset leaves the box stuck at "Signal Lock Unsuccessful"
+
+Two things to know before you factory reset one of these boxes:
+
+1. **ADB survives a factory reset.** USB debugging stays on afterwards — the enable state lives in the vendor reserve partition (`/mnt/vendor/rsv/info.enable` plus `persist.sys.usb.config=adb`), which a reset doesn't wipe. So a reset is a safe way to recover from a broken settings or launcher state without losing ADB. (Confirmed on UIW4078ATL by @Arnav-Sood03 and @krishnakushwa455-crypto, [#15](https://github.com/naviyanka/EnableGreyedADB/issues/15).)
+
+2. **But a reset drops the box back into first-boot setup.** On a box with no dish attached, that setup stalls at **"Signal Lock Unsuccessful"** (only "Edit Satellite Settings" / "Try Again"), with no obvious way forward. (Reported on Skyworth HY0001 by @rahul87878, [#19](https://github.com/naviyanka/EnableGreyedADB/issues/19).)
+
+**Get past the signal-lock screen (no dish needed):** at the "Signal Lock Unsuccessful" screen, press and **hold** the remote key at the bottom-right of the keypad — the one right next to `0` — until a settings panel opens on the right side of the screen. Use it to leave the signal step and finish setup to the home screen. It's a hold, not a tap; hold a few seconds and try again if nothing happens the first time.
+
+**Don't remove the stock Airtel launcher before another launcher is set as default.** On a stock box the Airtel app *is* the home screen, so disabling or uninstalling it before Projectivy (or another launcher) is installed and set default leaves Home blank. Safe order: install the new launcher → set it default → confirm it draws Home and survives a reboot → then disable the Airtel app. If you do get caught out, a factory reset brings the UI back (and ADB is still on, per point 1). (Reported by @Arnav-Sood03 and @krishnakushwa455-crypto, [#15](https://github.com/naviyanka/EnableGreyedADB/issues/15).)
+
 ---
 
 ## Restore / Undo Everything

@@ -1,5 +1,10 @@
 # Changelog
 
+## Factory reset and signal-lock recovery (December 2026)
+
+- Documented the "no dish" setup trap: a factory reset keeps ADB enabled (the flag lives in the vendor reserve partition and survives the wipe), but the box returns to first-boot setup and stalls at "Signal Lock Unsuccessful" when no dish is attached. Added the bypass — hold the bottom-right remote key next to `0` at that screen until the right-side settings panel opens — to the [CleanYourTV guide](CLEANYOURTV_GUIDE.md) and the [Skyworth notes](skyworth-hy0001/). Reported by @rahul87878 (#19); reset-persistence confirmed by @Arnav-Sood03 and @krishnakushwa455-crypto (#15).
+- Added the safe launcher-swap order (install and default a new launcher before disabling the stock Airtel launcher, to avoid a blank Home) to the CleanYourTV guide.
+
 ## UIW4078ATL phone-only walkthrough (December 2026)
 
 - Added a community-confirmed, phone-only end-to-end walkthrough to the [`uiw4078atl/`](uiw4078atl/) guide for suspended boxes: pairing a phone as a keyboard via the Google TV app, opening Termux through Projectivy's export-backup route, enabling Developer options before the sequence, debloating from the phone via the Remote ADB Shell app (no PC), and setting Projectivy to auto-start on boot. Credit to @krishnakushwa455-crypto (complete write-up), @Arnav-Sood03 (Termux-open route and testing), and @rickjoeantony (method and diagnostics), confirmed on #15.
