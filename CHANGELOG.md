@@ -1,5 +1,10 @@
 # Changelog
 
+## ARRIS VIP7220SIAI solved, and a Community section (December 2026)
+
+- Moved the ARRIS Xstream4_AR (`VIP7220SIAI`, Android 12, Amlogic) from *unsupported* to a **community discovery** (#20). A public writeup by @xpjain documented a working, no-root, reboot-persistent enable on this box and credited this repo. It uses the same exported, permission-less `oem.intent.action.DEVELOPER_ENABLE` broadcast as the UIW4078ATL, here hosted by `com.arris.icxcontentprovider` — confirming the Technicolor, Vantiva, and ARRIS boxes share one enable mechanism. Original diagnostics by @murugan778.
+- Added a **Community** section to the README crediting everyone who has contributed, tested, or reported — contributors, helpers, and issue reporters alike.
+
 ## Factory reset and signal-lock recovery (December 2026)
 
 - Documented the "no dish" setup trap: a factory reset keeps ADB enabled (the flag lives in the vendor reserve partition and survives the wipe), but the box returns to first-boot setup and stalls at "Signal Lock Unsuccessful" when no dish is attached. Added the bypass — hold the bottom-right remote key next to `0` at that screen until the right-side settings panel opens — to the [CleanYourTV guide](CLEANYOURTV_GUIDE.md) and the [Skyworth notes](skyworth-hy0001/). Reported by @rahul87878 (#19); reset-persistence confirmed by @Arnav-Sood03 and @krishnakushwa455-crypto (#15).

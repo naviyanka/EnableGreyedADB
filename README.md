@@ -11,7 +11,7 @@ EnableGreyedADB began as [@naviyanka’s](https://github.com/naviyanka/EnableGre
 - **Skyworth HY0001, inferred MediaTek variant, Android 10** — one reported failure. Firmware unknown.
 - **Technicolor (Vantiva) UIW4078ATL, Android 14, firmware `14.48.048-261126`** — community-confirmed ADB enable via broadcast on Amlogic hardware. Same Technicolor content provider stack as HSW4026ATL.
 - **Technicolor (Vantiva) UIW4078ATL, Android 14, firmware `14.46.046-251113`** — community-confirmed ADB enable from Termux on the box (no root, no sideload) on an older build. The bare broadcast alone did not take; an ordered sequence was required. See the [UIW4078ATL notes](uiw4078atl/).
-- **ARRIS Xstream4_AR (VIP7220SIAI), Android 12, firmware `12.24.00.4.1`** — a new ARRIS/Amlogic platform reported outside the documented scope. No validated enablement path is known; tracked only. See the [device observations](devices/).
+- **ARRIS Xstream4_AR (VIP7220SIAI), Android 12, firmware `12.24.00.4.1`** — community discovery on ARRIS/Amlogic hardware. ADB enabled via the same `oem.intent.action.DEVELOPER_ENABLE` broadcast as the UIW4078ATL, here hosted by `com.arris.icxcontentprovider`. No root, reboot-persistent. See the [device observations](devices/).
 
 ## Read the research
 
@@ -23,11 +23,39 @@ EnableGreyedADB began as [@naviyanka’s](https://github.com/naviyanka/EnableGre
 
 The archived tools and guides describe changes that can persist after reboot, alter device settings, or expose a debugging interface. Historical results apply to the reported configuration. Review the risks in [SECURITY.md](SECURITY.md) before evaluating any artifact. Work only on equipment you own or have permission to test.
 
+## Community
+
+This began as one person's notes on why USB debugging was greyed out on a single box. It's now a small, growing group of people mapping Airtel Xstream set-top boxes together — reproducing findings, cracking new models, testing on their own hardware, and helping whoever turns up stuck. Every box here was worked out in the open. Huge thanks to everyone below.
+
+**Research, methods, and tools**
+
+- [@naviyanka](https://github.com/naviyanka) — original Technicolor research and project author.
+- [@G-Venkatakrishna](https://github.com/naviyanka/EnableGreyedADB/issues/2) — reproduced the HSW4026ATL and found the second launcher watcher.
+- [@Im-1ucky](https://github.com/Im-1ucky) — independent Skyworth HY0001 discovery and ongoing variant diagnosis.
+- [@ArchaicScorer](https://github.com/ArchaicScorer) — confirmed the UIW4078ATL enable, documented the full component inventory, and tested debloat paths.
+- [@rickjoeantony](https://github.com/rickjoeantony) — confirmed the Termux ordered-sequence on the older UIW build, deep diagnostics, and built the open-source TV-Home launcher.
+- [@Arnav-Sood03](https://github.com/Arnav-Sood03) — relentless testing on a suspended UIW box, worked out the route to open Termux, and wrote the full end-to-end walkthrough.
+- [@krishnakushwa455-crypto](https://github.com/krishnakushwa455-crypto) — complete phone-only walkthrough.
+- [@bharathraj0643](https://github.com/bharathraj0643) — UIW4078ATL OTA firmware identification and the StbLab channel app.
+- [@DARKLORD1290](https://github.com/naviyanka/EnableGreyedADB/issues/17) — corrected the HSW4026ATL port 5555 false-negative.
+- [@xpjain](https://www.reddit.com/user/xpjain/) — independent no-root solve of the ARRIS VIP7220SIAI, confirming the shared enable mechanism.
+
+**Device reports that mapped the landscape**
+
+- [@TechMorgan](https://github.com/naviyanka/EnableGreyedADB/issues/1) — UIW4078ATL.
+- [@pankajsharmamp](https://github.com/naviyanka/EnableGreyedADB/issues/3) — HY0001 (MediaTek) failure report.
+- [@SKVhacks](https://github.com/naviyanka/EnableGreyedADB/issues/12) — suspended-box install.
+- [@rahul87878](https://github.com/naviyanka/EnableGreyedADB/issues/19) — HY0001 `C10.5.0` testing and the signal-lock trap.
+- [@murugan778](https://github.com/naviyanka/EnableGreyedADB/issues/20) — ARRIS VIP7220SIAI diagnostics.
+- [@ewre324](https://github.com/naviyanka/EnableGreyedADB/issues/24) — HSW4026ATL on Android 9.
+
+Got one of these boxes — working, failing, or somewhere in between? You're welcome here. Open a [device report](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml) and you'll be on this list too.
+
 ## Contribute
 
 Share device observations through the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). Include the model, firmware if known, the revision or artifact you tested, and a short description of what happened. Failed and incomplete observations are welcome. See [contributing](.github/CONTRIBUTING.md) for public report guidance and the [security policy](SECURITY.md) for unpublished vulnerabilities.
 
-Thanks to [@G-Venkatakrishna](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7578599104) for reproducing the Technicolor work and documenting the second launcher watcher, [@Im-1ucky](https://github.com/naviyanka/EnableGreyedADB/issues/2#issuecomment-7548099574) for the independent Skyworth discovery, [@pankajsharmamp](https://github.com/naviyanka/EnableGreyedADB/issues/3) for the HY0001 failure report, [@TechMorgan and @bharathraj0643](https://github.com/naviyanka/EnableGreyedADB/issues/1) for UIW4078ATL observations, [@ArchaicScorer](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7953831547) for confirming the UIW4078ATL exploit and documenting the full component inventory, and [@rickjoeantony](https://github.com/naviyanka/EnableGreyedADB/issues/15) for confirming the method from Termux on the older `14.46.046-251113` build and documenting the ordered broadcast sequence. The launcher notes build on [CleanYourTV](https://github.com/Gathin23/cleanyourtv).
+Everyone who has contributed, tested, or reported is credited under Community above. The launcher notes build on [CleanYourTV](https://github.com/Gathin23/cleanyourtv).
 
 If the research helped you, consider starring the repository so you can find it again.
 

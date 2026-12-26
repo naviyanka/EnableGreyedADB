@@ -4,7 +4,7 @@
     "historical_reproduction": "A community member reproduced earlier project research on the listed configuration.",
     "community_discovery": "A community member reported an independent historical finding.",
     "reported_failure": "A community member reported a failed attempt on one unit.",
-    "unsupported_configuration": "The reported configuration is outside the scope of this project’s documented results."
+    "unsupported_configuration": "The reported configuration is outside the scope of this project\u2019s documented results."
   },
   "devices": [
     {
@@ -134,14 +134,19 @@
       "android": "12",
       "firmware": "12.24.00.4.1",
       "hardware": "Exact model, board, and build fingerprint reported by the contributor. Amlogic platform, 2 GB RAM, security patch 2025-01-05. Build fingerprint Airtel-Xstream/Xstream4_AR/VIP7220SIAI:12/STTC.230104.002/12.24.00.4.1:user/release-keys.",
-      "status": "unsupported_configuration",
-      "observation": "Outside the documented scope. A new ARRIS/Amlogic platform distinct from the Technicolor and Skyworth boxes. The contributor reports Developer Options enabled but USB debugging greyed out, no Wireless debugging, adbd stopped, a locked user build (ro.debuggable=0, ro.secure=1, ro.adb.secure=1), and that an unprivileged app (Termux uid 10093) hits Binder transaction errors against PackageManager and Settings and a SecurityException launching the development settings activities. No validated enablement path for this firmware is known. A redacted community report of success on the same model and firmware exists but was not reconstructed. Tracking only.",
+      "status": "community_discovery",
+      "observation": "Community discovery, confirmed outside this repo and credited to it. ADB is enabled through the same exported, permission-less broadcast as the UIW4078ATL, oem.intent.action.DEVELOPER_ENABLE with the boolean extra toggle_value, here hosted by the system-uid app com.arris.icxcontentprovider. Sending it runs the OEM enableADB() routine (the operator TR-069 EnableADB call), which sets adb_enabled=1, writes a persistent vendor flag, and flips persist.sys.usb.config=adb. adbd then listens on TCP 5555, so adb connect plus accepting the on-screen prompt gives a full shell, reboot-persistent, with no root. The suspended-box kiosk (com.airtel.tv checkSubscriptionAndLaunchTVCode6) and the TR-069 re-lock client (com.tataelxsi.icx) are cleared with reversible pm disable-user, the same debloat family as the other boxes. This confirms the Technicolor, Vantiva, and ARRIS boxes share one enable mechanism. Original read-only diagnostics reported by murugan778.",
       "current_revision_validation": "not_validated",
       "evidence": [
         {
           "contributor": "murugan778",
           "role": "Model, firmware, build fingerprint, and read-only diagnostics on the ARRIS VIP7220SIAI",
           "url": "https://github.com/naviyanka/EnableGreyedADB/issues/20"
+        },
+        {
+          "contributor": "xpjain",
+          "role": "Independent no-root ADB enable on the ARRIS VIP7220SIAI via the oem.intent.action.DEVELOPER_ENABLE receiver in com.arris.icxcontentprovider, reported via Reddit and credited to this repo",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/20#issuecomment-8103220114"
         }
       ]
     }
