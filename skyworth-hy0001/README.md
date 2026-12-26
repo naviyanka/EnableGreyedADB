@@ -119,6 +119,10 @@ If `adb connect` gives "connection refused" after running ADBTrigger:
   ```
 - If your firmware patched the permission, and you have console access (uid 2000), you can bypass the RSA popup by injecting your ADB key directly — see [issue #3](https://github.com/naviyanka/EnableGreyedADB/issues/3) for details.
 
+### Troubleshooting: Stuck at "Signal Lock Unsuccessful" after a factory reset
+
+A factory reset keeps ADB enabled (the flag lives in the vendor reserve and survives the wipe), but it drops the box back into first-boot setup — which stalls at "Signal Lock Unsuccessful" when no dish is attached. To get past it without a dish: at that screen, press and **hold** the remote key at the bottom-right of the keypad, right next to `0`, until a settings panel opens on the right, then continue setup to the home screen. See the [CleanYourTV recovery notes](../CLEANYOURTV_GUIDE.md) for the full write-up. (Reported by @rahul87878, [issue #19](https://github.com/naviyanka/EnableGreyedADB/issues/19).)
+
 ---
 
 ## Key Differences from Technicolor HSW4026ATL
