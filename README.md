@@ -45,6 +45,8 @@ This began as one person's notes on why USB debugging was greyed out on a single
 - [@Arnav-Sood03](https://github.com/Arnav-Sood03) — relentless testing on a suspended UIW box, worked out the route to open Termux, and wrote the full end-to-end walkthrough.
 - [@krishnakushwa455-crypto](https://github.com/krishnakushwa455-crypto) — complete phone-only walkthrough.
 - [@bharathraj0643](https://github.com/bharathraj0643) — UIW4078ATL OTA firmware identification and the StbLab channel app.
+- [@cheekupie-sh](https://github.com/cheekupie-sh) — independent early public share of the UIW4078ATL / ASD-6101SR Android 14 Termux broadcast ([xtreme-sidedoor](https://github.com/cheekupie-sh/xtreme-sidedoor), Dec 22).
+- [@krishnasen2401](https://github.com/naviyanka/EnableGreyedADB/issues/33) — UIW4078ATL suspended-box enable on build `14.31.040-250729` and the Android 14 component-restore method.
 - [@DARKLORD1290](https://github.com/naviyanka/EnableGreyedADB/issues/17) — corrected the HSW4026ATL port 5555 false-negative.
 - [@xpjain](https://www.reddit.com/user/xpjain/) — independent no-root solve of the ARRIS VIP7220SIAI, confirming the shared enable mechanism.
 
