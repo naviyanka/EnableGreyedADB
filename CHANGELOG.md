@@ -1,5 +1,12 @@
 # Changelog
 
+## Community guidelines, agent notes, and a "Read first" hub (December 2026)
+
+- Added a short [Code of Conduct](CODE_OF_CONDUCT.md) (be kind, stay on topic, own-hardware only) and a written [credit policy](CREDITS.md) — we credit generously, credit independent work, and don't rank who was "first" or remove anyone's name. Linked both from the README.
+- Added [AGENTS.md](AGENTS.md) and expanded [`docs/llms.txt`](docs/llms.txt) so an AI assistant pointed at the repo answers from the docs (matching exact model and firmware), keeps scope to own-hardware research, and helps the person open a device report when their configuration isn't covered.
+- Created a pinned **"Read first — common setup blockers"** issue (signal lock after reset, opening apps on a suspended box, developer options) so recurring questions have one place to land, and surfaced it with a callout at the top of the README.
+- Added a signal-lock recovery entry to the website FAQ (pointing to the GitHub recovery notes; the site still does not reproduce step-by-step procedures).
+
 ## ARRIS VIP7220SIAI solved, and a Community section (December 2026)
 
 - Moved the ARRIS Xstream4_AR (`VIP7220SIAI`, Android 12, Amlogic) from *unsupported* to a **community discovery** (#20). A public writeup by @xpjain documented a working, no-root, reboot-persistent enable on this box and credited this repo. It uses the same exported, permission-less `oem.intent.action.DEVELOPER_ENABLE` broadcast as the UIW4078ATL, here hosted by `com.arris.icxcontentprovider` — confirming the Technicolor, Vantiva, and ARRIS boxes share one enable mechanism. Original diagnostics by @murugan778.
