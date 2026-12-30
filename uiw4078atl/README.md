@@ -2,7 +2,7 @@
 
 **Confirmed by [@ArchaicScorer](https://github.com/ArchaicScorer)** on build `14.48.048-261126` — [components inventory and method](https://github.com/naviyanka/EnableGreyedADB/issues/1#issuecomment-7941859816)
 **Confirmed by [@rickjoeantony](https://github.com/rickjoeantony)** on the older build `14.46.046-251113` — [device report](https://github.com/naviyanka/EnableGreyedADB/issues/15)
-**Independently shared publicly by [@cheekupie-sh](https://github.com/cheekupie-sh)** for Android 14 UIW4078ATL / ASD-6101SR on Dec 22 — [xtreme-sidedoor](https://github.com/cheekupie-sh/xtreme-sidedoor) ([Wayback snapshot](https://web.archive.org/web/20261222124459/https://github.com/cheekupie-sh/xtreme-sidedoor))
+The same technique was also independently discovered by [@cheekupie-sh](https://github.com/cheekupie-sh) on the same day (Dec 22) for Android 14 UIW4078ATL / ASD-6101SR, and shared publicly — [xtreme-sidedoor](https://github.com/cheekupie-sh/xtreme-sidedoor) ([Wayback snapshot](https://web.archive.org/web/20261222124459/https://github.com/cheekupie-sh/xtreme-sidedoor))
 **Suspended-box report by [@krishnasen2401](https://github.com/naviyanka/EnableGreyedADB/issues/33)** on build `14.31.040-250729`, with an Android 14 component-restore method
 
 Enables ADB (and network ADB on port 5555) on the Vantiva UIW4078ATL Airtel Xstream IPTV box with **no root, no bootloader unlock, and no sideloaded APK**. The trigger is a single `am broadcast` run from an on-device terminal (Play Store Termux), using the box's own shell (`uid 2000` after you accept the on-TV prompt).
