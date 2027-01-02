@@ -26,8 +26,8 @@ This guide records a historical report on one HY0001 variant. See the [device ob
 Unlike the Technicolor HSW4026ATL (which uses an unprotected content provider), the Skyworth HY0001 uses a **dynamically registered broadcast receiver** inside a system-UID app:
 
 1. **`com.skyworth.sysctl.provider`** runs with `android.uid.system`
-2. On `BOOT_COMPLETED`, its `BootCompletedReceiver` dynamically registers `SysCtlBroadcastReceiver` (not visible in static manifest analysis)
-3. Listening action: **`com.skyworth.sysctl.action.ENABLE_ADB`**
+2. On `BOOT_COMPLETED`, its `BootCompletedReceiver` registers `SysCtlBroadcastReceiver`. On early firmware this was dynamic-only (invisible to static manifest analysis); on build `C10.5.0-20250818` the receiver is **also manifest-declared** and exported under the custom permission ([#40](https://github.com/naviyanka/EnableGreyedADB/issues/40))
+3. Listening action: **`com.skyworth.sysctl.action.ENABLE_ADB`** — on build `C10.5.0-20250818` it also requires the **string** extra `status="true"` (see the firmware note below)
 4. Firing this broadcast sets:
    - `Settings.Global.adb_enabled=1`
    - `persist.sys.adb.enabled=true`
@@ -54,6 +54,12 @@ adb shell pm disable-user --user 0 com.apps.updater
 
 > **Note:** `com.tataelxsi.icx` is a Tata Elxsi telemetry package that also acts as a launcher watcher — disable it before installing any third-party launcher. There is no `com.airtel.adbrecon` stock package on these boxes (earlier versions of this guide incorrectly referenced it).
 
+### Firmware note: build `C10.5.0-20250818`
+
+On this newer build the action-only broadcast does **not** enable ADB: the receiver reads `intent.getStringExtra("status")` and returns early when it is absent. The enable branch requires the **string** extra `status="true"` (case-insensitive; a boolean `putExtra("status", true)` is *not* equivalent), sent to the explicit component `com.skyworth.sysctl.provider/.SysCtlBroadcastReceiver`. A helper declaring `com.skyworth.sysctl.permission.broadcast` and sending that extra enabled persistent Wi-Fi ADB (real `uid=2000` shell, port 5555) with no root. The trigger source in this folder now sends the correct extra; the committed `ADBTrigger.apk` predates it and must be rebuilt (Option B).
+
+ADB survived reboot, and survived uninstalling the trigger, but this was only verified with the Airtel middleware/OTA packages disabled — persistence on untouched stock is not established. Reported by [@dhanuhammer](https://github.com/naviyanka/EnableGreyedADB/issues/40); earlier diagnostics (broadcast sent, `adbd` stopped) by [@schandrasv](https://github.com/naviyanka/EnableGreyedADB/issues/35).
+
 ---
 
 ## Usage
@@ -67,6 +73,8 @@ Open the app — it sends the broadcast and ADB enables immediately. Then connec
 ```bash
 adb connect <STB_IP>:5555
 ```
+
+> **Build `C10.5.0-20250818`:** the committed `ADBTrigger.apk` is the original action-only build and is **not** sufficient on this firmware. Rebuild from source (Option B, which now sends the required `status="true"` extra to the explicit receiver) — see the firmware note above.
 
 ### Option B: Build from Source
 

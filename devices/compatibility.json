@@ -149,6 +149,52 @@
           "url": "https://github.com/naviyanka/EnableGreyedADB/issues/20#issuecomment-8103220114"
         }
       ]
+    },
+    {
+      "id": "skyworth-hy0001-mt5221-c1050",
+      "model": "Skyworth HY0001 (MT5221)",
+      "operator": "Airtel",
+      "android": "10",
+      "firmware": "C10.5.0-20250818",
+      "hardware": "MediaTek MT5221, confirmed through a working ADB shell (uid 2000). ro.product.model XStream-Smart-Box-002, security patch 2025-07-01.",
+      "status": "community_discovery",
+      "observation": "Community-confirmed no-root ADB enable on this build. The stock action-only ENABLE_ADB broadcast does not take: the SysCtlBroadcastReceiver reads getStringExtra(\"status\") and returns early without it. A helper holding com.skyworth.sysctl.permission.broadcast and sending the STRING extra status=\"true\" to the explicit com.skyworth.sysctl.provider/.SysCtlBroadcastReceiver enabled persistent Wi-Fi ADB (uid 2000, port 5555). On this firmware the receiver is both manifest-declared and dynamically registered on boot. ADB survived reboot and survived uninstalling the trigger, but only verified with the Airtel middleware and OTA packages disabled; persistence on untouched stock is not established. The OEM SysCtlProvider.apk was not redistributed (its SHA-256 is recorded in the report). This result corresponds to the earlier diagnostic-only failure report on the same build.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "dhanuhammer",
+          "role": "Confirmed no-root ADB enable via the string extra status=\"true\" to the explicit SysCtlBroadcastReceiver on build C10.5.0-20250818",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/40"
+        },
+        {
+          "contributor": "schandrasv",
+          "role": "Earlier diagnostic report on the same build (broadcast sent but adbd stopped, with property and permission dumps)",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/35"
+        }
+      ]
+    },
+    {
+      "id": "sercomm-xstreamiptv2-sm",
+      "model": "Sercomm XstreamIPTV2-SM",
+      "operator": "Airtel",
+      "android": "14",
+      "firmware": "14.01.041",
+      "hardware": "Realtek RTD1325 (quad-core Cortex-A55), codename ASD-6101SR. Build fingerprint Airtel-Xstream/XstreamIPTV2_SM/ASD6101SR:14/UTT1.241206.001/14.01.041:user/release-keys. A different OEM and SoC family from the Technicolor/ARRIS (Amlogic) and Skyworth (MediaTek) boxes.",
+      "status": "unsupported_configuration",
+      "observation": "Developer options is reachable (tap Build number seven times), but USB and Wireless debugging are greyed out. The restriction is enforced by Android 14's official Device Financing Lock (com.android.devicelockcontroller APEX module, declaring MANAGE_DEVICE_POLICY_DEBUGGING_FEATURES), not a vendor broadcast receiver. Its DeviceLockSettingsActivity shows a genuine \"Financed device info\" system screen restricting developer options until the device is paid off. Every plausible OEM package (com.airtel.fti, com.oem.provider, com.oem.firmware, com.sercomm.receiver, com.firmware.update, com.rtk.partnerconfig, com.rtk.partnerinterface) was manifest-inspected and none exposes a debug-enable action. The lock controller's own release activities are exported=false and reject third-party starts. No unprivileged-app bypass was found; no public root is known for the RTD1325. Researcher notes: Termux's pm shim is broken on this build (use cmd package list packages --user 0), cmd package dump needs the DUMP permission (use aapt dump xmltree instead), and cmd/pm queries need an explicit --user 0 to avoid an INTERACT_ACROSS_USERS failure.",
+      "current_revision_validation": "not_validated",
+      "evidence": [
+        {
+          "contributor": "shahae7",
+          "role": "Root-cause analysis identifying the Android 14 Device Financing Lock and confirming no unprivileged bypass after full package-manifest inspection",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/41"
+        },
+        {
+          "contributor": "shahae7",
+          "role": "Structured device report for the same unit and finding",
+          "url": "https://github.com/naviyanka/EnableGreyedADB/issues/42"
+        }
+      ]
     }
   ]
 }

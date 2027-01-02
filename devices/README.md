@@ -10,6 +10,8 @@ These records describe historical findings and individual reports. Each result a
 | Technicolor (Vantiva) UIW4078ATL | 14 | 14.48.048-261126 | Community discovery |
 | Technicolor (Vantiva) UIW4078ATL | 14 | 14.46.046-251113 | Community discovery |
 | ARRIS Xstream4_AR (VIP7220SIAI) | 12 | 12.24.00.4.1 | Community discovery |
+| Skyworth HY0001 (MT5221) | 10 | C10.5.0-20250818 | Community discovery |
+| Sercomm XstreamIPTV2-SM | 14 | 14.01.041 | Unsupported configuration |
 
 ## Technicolor HSW4026ATL
 
@@ -53,5 +55,19 @@ Community discovery on a new ARRIS/Amlogic platform (Android 12, build `12.24.00
 
 - [@murugan778 — Model, firmware, build fingerprint, and read-only diagnostics on the ARRIS VIP7220SIAI](https://github.com/naviyanka/EnableGreyedADB/issues/20)
 - [@xpjain — Independent no-root ADB enable via the `oem.intent.action.DEVELOPER_ENABLE` receiver in `com.arris.icxcontentprovider`, reported via Reddit and credited to this repo](https://github.com/naviyanka/EnableGreyedADB/issues/20#issuecomment-8103220114)
+
+## Skyworth HY0001 (MT5221, build C10.5.0-20250818)
+
+Community-confirmed no-root ADB enable on a newer HY0001 build than the earlier Skyworth reports. On this firmware the stock action-only `ENABLE_ADB` broadcast does **not** take: `SysCtlBroadcastReceiver` reads `intent.getStringExtra("status")` and returns early when it is absent. A helper that declares `com.skyworth.sysctl.permission.broadcast` and sends the **string** extra `status="true"` to the explicit component `com.skyworth.sysctl.provider/.SysCtlBroadcastReceiver` enabled persistent Wi-Fi ADB (real `uid=2000` shell, port 5555). On this build the receiver is both manifest-declared and dynamically registered on boot. ADB survived reboot and survived uninstalling the trigger, but only with the Airtel middleware and OTA packages disabled; persistence on untouched stock is not established. The OEM `SysCtlProvider.apk` was not redistributed (SHA-256 recorded in the report). The [trigger source](../skyworth-hy0001/) now sends the required extra; the committed APK predates it. MediaTek MT5221, `XStream-Smart-Box-002`, security patch 2025-07-01.
+
+- [@dhanuhammer — Confirmed no-root ADB enable via the string extra `status="true"` to the explicit `SysCtlBroadcastReceiver` on build C10.5.0-20250818](https://github.com/naviyanka/EnableGreyedADB/issues/40)
+- [@schandrasv — Earlier diagnostic report on the same build (broadcast sent but `adbd` stopped, with property and permission dumps)](https://github.com/naviyanka/EnableGreyedADB/issues/35)
+
+## Sercomm XstreamIPTV2-SM (Realtek RTD1325)
+
+Unsupported configuration. Developer options is reachable (tap Build number seven times), but USB and Wireless debugging are greyed out. Unlike the Technicolor/Vantiva/ARRIS (Amlogic) and Skyworth (MediaTek) boxes, the restriction here is enforced by Android 14's official **Device Financing Lock** (`com.android.devicelockcontroller` APEX module, declaring `MANAGE_DEVICE_POLICY_DEBUGGING_FEATURES`), not a vendor broadcast receiver. Its `DeviceLockSettingsActivity` shows a genuine "Financed device info" system screen restricting developer options until the device is paid off. Every plausible OEM package (`com.airtel.fti`, `com.oem.provider`, `com.oem.firmware`, `com.sercomm.receiver`, `com.firmware.update`, `com.rtk.partnerconfig`, `com.rtk.partnerinterface`) was manifest-inspected and none exposes a debug-enable action; the lock controller's own release activities are `exported="false"` and reject third-party starts. No unprivileged-app bypass was found, and no public root is known for the RTD1325. Researcher notes for this chipset: Termux's `pm` shim is broken (use `cmd package list packages --user 0`), `cmd package dump` needs the `DUMP` permission (use `aapt dump xmltree` instead), and `cmd`/`pm` queries need an explicit `--user 0` to avoid an `INTERACT_ACROSS_USERS` failure. Build fingerprint `Airtel-Xstream/XstreamIPTV2_SM/ASD6101SR:14/UTT1.241206.001/14.01.041:user/release-keys`, codename ASD-6101SR.
+
+- [@shahae7 — Root-cause analysis identifying the Android 14 Device Financing Lock and confirming no unprivileged bypass after full package-manifest inspection](https://github.com/naviyanka/EnableGreyedADB/issues/41)
+- [@shahae7 — Structured device report for the same unit and finding](https://github.com/naviyanka/EnableGreyedADB/issues/42)
 
 The [JSON database](compatibility.json) records the structured data. Update both files when the evidence changes. CI checks the table against JSON. Submit new observations using the [device report form](https://github.com/naviyanka/EnableGreyedADB/issues/new?template=device-report.yml). A failed or incomplete observation is useful when it includes the exact model and any known firmware or artifact revision.
